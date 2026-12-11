@@ -36,19 +36,19 @@ ENGINEERING = [
                 ("Grade", "First")],
          body=["Flow batteries keep energy in tanks and power in a separate stack, so each can be sized on its own. I compared zinc bromine, iron chromium, metal air, lithium based and vanadium.",
                "Vanadium won for grid scale: the electrolyte can't contaminate itself, and a stack lasts 10,000 to 20,000 deep cycles."]),
-    dict(slug="hydro", tag="University build", title="£50 hydroturbine", img="hydro",
+    dict(slug="hydro", tag="Exeter · Build", title="£50 hydroturbine", img="hydro",
          line="Designed, built and tested in a stream. It lit a bulb.",
          lede="A hydroturbine designed and built for about £50, then tested in a stream. It made enough power to light a bulb."),
-    dict(slug="solar", tag="University team build", title="Solar boat", img="solar",
+    dict(slug="solar", tag="Exeter · Team build", title="Solar boat", img="solar",
          line="Designed, machined and raced in the Netherlands.",
          lede="A team solar powered boat. I worked on the CAD and the workshop fabrication. Drawing to water in eight months, then raced in the Netherlands."),
-    dict(slug="bridge", tag="University team build", title="Balsa bridge", img="bridge",
+    dict(slug="bridge", tag="Exeter · Team build", title="Balsa bridge", img="bridge",
          line="The only bridge in the group to hold under full load.",
          lede="My prototype collapsed when pushed sideways, so we added lateral bracing. On test day it carried a large radio controlled car, the only bridge in the group that held."),
     dict(slug="bikes", tag="Business · Since 16", title="Brocklebikes", img="bikes",
          line="A bike repair business I started at sixteen. 495+ bikes fixed.",
          lede="I started repairing bikes at sixteen and taught myself as I went. More than 495 bikes fixed, and a winter service run with my dad in 2026."),
-    dict(slug="maze", tag="University build", title="Maze robot", img="maze",
+    dict(slug="maze", tag="Exeter · Build", title="Maze robot", img="maze",
          line="An Arduino robot that solved the maze on its own.",
          lede="Ultrasonic sensors, control logic and a lot of soldering, in a 3D printed shell we designed. It found its own way through the maze.",
          gallery=["maze-shell"]),
@@ -97,7 +97,7 @@ def page(title, desc, body, depth, nav="", path=""):
 <meta property="og:description" content="{escape(desc)}">
 <meta property="og:image" content="{SITE}assets/img/nzgreen-reel-1600.webp">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230e0e0e'/><text x='32' y='45' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' font-size='30' fill='%23ff5b1f'>JB</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230e0e0e'/><text x='32' y='45' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' font-size='30' fill='%236ec8ff'>JB</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONT}">

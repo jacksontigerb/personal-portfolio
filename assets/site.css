@@ -5,7 +5,7 @@
   --line:#2a2a2a;
   --text:#f2efe8;
   --muted:#a9a59d;
-  --accent:#ff5b1f;
+  --accent:#6ec8ff;
   --wide:'Archivo', system-ui, sans-serif;
   --body:'Archivo', system-ui, -apple-system, sans-serif;
   --pad:clamp(20px, 5vw, 64px);
@@ -62,9 +62,9 @@ a:hover .arrow{transform:translateX(5px)}
 .hook h1 .line:nth-child(2)>span{animation-delay:.08s}
 .hook .name{font-size:clamp(30px, 7.2vw, 112px)}
 .rotator{display:block;height:1em;font-size:clamp(26px, 6.6vw, 96px);overflow:hidden;position:relative;margin-top:.12em;color:var(--accent)}
-.rotator span{position:absolute;left:0;top:0;white-space:nowrap;transform:translateY(105%);transition:transform .6s var(--ease)}
+.rotator span{position:absolute;left:0;top:0;white-space:nowrap;transform:translateY(130%);transition:transform .6s var(--ease)}
 .rotator span.on{transform:translateY(0)}
-.rotator span.off{transform:translateY(-105%)}
+.rotator span.off{transform:translateY(-130%)}
 .hook .lede{margin-top:clamp(24px, 3vw, 40px);animation:fade 1s .5s both}
 @keyframes rise{from{transform:translateY(105%)}to{transform:none}}
 @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}

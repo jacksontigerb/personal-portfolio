@@ -14,7 +14,13 @@ if (rot) {
     const nxt = words[i];
     cur.classList.remove('on'); cur.classList.add('off');
     nxt.classList.remove('off'); nxt.classList.add('on');
-    setTimeout(() => cur.classList.remove('off'), 650);
+    // park the old word below again with no transition, so it never passes back through the line
+    setTimeout(() => {
+      cur.style.transition = 'none';
+      cur.classList.remove('off');
+      void cur.offsetWidth;
+      cur.style.transition = '';
+    }, 650);
     if (++steps < max) setTimeout(tick, calm ? 2800 : 1700);
   };
   setTimeout(tick, 1600);
