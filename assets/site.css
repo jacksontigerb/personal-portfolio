@@ -59,15 +59,20 @@ a:hover .arrow{transform:translateX(5px)}
 .hook .wrap{width:100%;container-type:inline-size}
 .hook .name{font-size:min(112px, 9.4cqi)}
 .hook .name .line{display:block;overflow:hidden;padding-bottom:.04em}
-.hook .name .line>span{display:block;animation:rise .9s var(--ease) both}
-.hook .name .line:nth-child(2)>span{animation-delay:.08s}
+/* the name opens out along the typeface's width axis; the keywords squeeze shut and stretch open */
+.hook .name .line>span{display:block;animation:stretch 1.3s cubic-bezier(.16,1,.3,1) both}
+.hook .name .line:nth-child(2)>span{animation-delay:.12s}
 .rotator{display:block;font-size:min(96px, 7.8cqi);height:1em;overflow:hidden;position:relative;margin-top:.12em;color:var(--accent)}
-.rotator span{position:absolute;left:0;top:0;white-space:nowrap;transform:translateY(130%);transition:transform .6s var(--ease)}
-.rotator span.on{transform:translateY(0)}
-.rotator span.off{transform:translateY(-130%)}
+.rotator span{position:absolute;left:0;top:0;white-space:nowrap;opacity:0;font-stretch:62%;transition:font-stretch .3s cubic-bezier(.7,0,.84,0),opacity .2s .1s}
+.rotator span.on{opacity:1;font-stretch:125%;transition:font-stretch .9s cubic-bezier(.16,1,.3,1) .25s,opacity .25s .25s}
 .hook .lede{margin-top:clamp(24px, 3vw, 40px);animation:fade 1s .5s both}
-@keyframes rise{from{transform:translateY(105%)}to{transform:none}}
+@keyframes stretch{from{font-stretch:62%;opacity:0}35%{opacity:1}to{font-stretch:125%;opacity:1}}
 @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* home: a faint dot grid behind the page; site.js lights it blue behind the mouse */
+.home::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(circle at center, rgba(242,239,232,.13) 0 1px, transparent 1.6px);background-size:24px 24px}
+.home main,.home footer{position:relative;z-index:1}
+.dots{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 
 /* doors */
 .doors-sec{padding-top:0}
@@ -90,6 +95,7 @@ a:hover .arrow{transform:translateX(5px)}
 .tile .txt{padding:clamp(16px, 7cqi, 24px)}
 .tile h2{font-size:clamp(15px, 6.8cqi, 26px);line-height:1}
 .tile p{color:var(--muted);margin-top:10px;font-size:16px;line-height:1.45}
+.tile .txt{flex:1}
 
 /* website case cards */
 .cases{display:grid;gap:clamp(16px, 3vw, 32px);margin-top:clamp(32px, 5vw, 56px)}
@@ -100,6 +106,12 @@ a:hover .arrow{transform:translateX(5px)}
 .case .txt{padding:clamp(20px, 3vw, 40px);display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
 .case h2{font-size:clamp(26px, 3vw, 44px)}
 .case .txt p{color:var(--muted)}
+
+/* card text fills with blue from wherever the mouse comes in (site.js adds the copy that fills) */
+.tile .txt,.case .txt{position:relative}
+.tile .txt.fill,.case .txt.fill{position:absolute;inset:0;background:var(--accent);color:#0e0e0e;pointer-events:none;clip-path:circle(0px at var(--fx, 50%) var(--fy, 0px));transition:clip-path .35s cubic-bezier(.4,0,.2,1)}
+.tile .txt.fill p,.case .txt.fill p{color:rgba(14,14,14,.78)}
+.tile:hover .txt.fill,.tile:focus-visible .txt.fill,.case:hover .txt.fill,.case:focus-visible .txt.fill{clip-path:circle(150% at var(--fx, 50%) var(--fy, 0px));transition-duration:.55s;transition-timing-function:cubic-bezier(.16,1,.3,1)}
 
 /* how it works */
 .steps{display:grid;grid-template-columns:repeat(3, 1fr);gap:clamp(12px, 2vw, 24px);margin-top:40px;list-style:none}
@@ -150,6 +162,13 @@ footer .big a:hover{color:var(--accent)}
 footer .links{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:28px;color:var(--muted)}
 footer .links a{text-decoration:none;font-weight:600;padding:10px 0}
 footer .links a:hover{color:var(--text)}
+footer.band{background:var(--accent);color:#0e0e0e;border-top-color:var(--accent)}
+.band .big .accent{color:inherit}
+.band .big a:hover{color:inherit;text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.1em}
+.band .links{color:rgba(14,14,14,.78)}
+.band .links a:hover{color:#0e0e0e;text-decoration:underline;text-underline-offset:.2em}
+.band :focus-visible{outline-color:#0e0e0e}
+.band ::selection{background:#0e0e0e;color:var(--accent)}
 
 @media (min-width:560px){.tiles{grid-template-columns:repeat(2, 1fr)}}
 @media (min-width:1200px){.tiles{grid-template-columns:repeat(4, 1fr)}}
@@ -189,6 +208,7 @@ footer .links a:hover{color:var(--text)}
 ::view-transition-old(vt-nzgreen),::view-transition-new(vt-nzgreen),
 ::view-transition-old(vt-dwr),::view-transition-new(vt-dwr){height:100%;object-fit:cover;overflow:clip}
 
+@media print{.dots,.home::before{display:none}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }

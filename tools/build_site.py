@@ -163,13 +163,6 @@ ICON = ("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0
         "font-size='30' fill='%236ec8ff'>JB</text></svg>")
 
 
-# Preview switcher for the design options. Only acts on localhost. Remove once an option is chosen.
-PREVIEW = ("<link rel=\"stylesheet\" href=\"{up}assets/fx.css\">\n<script src=\"{up}assets/fx.js\" defer></script>\n"
-           "<script>if(/^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname))try{{var q=new URLSearchParams(location.search).get('fx');"
-           "if(q!==null)localStorage.fx=q.split(',').join(' ');(localStorage.fx||'').split(' ').forEach(function(c){{c&&"
-           "document.documentElement.classList.add('fx-'+c)}})}}catch(e){{}}</script>")
-
-
 def nav_html(up, nav=""):
     cur = lambda n: ' aria-current="page"' if n == nav else ""
     return f"""<a class="skip" href="#main">Skip to content</a>
@@ -183,8 +176,9 @@ def nav_html(up, nav=""):
 </div></header>"""
 
 
-def footer_html():
-    return f"""<footer id="contact"><div class="wrap">
+def footer_html(band=True):
+    cls = ' class="band"' if band else ""
+    return f"""<footer id="contact"{cls}><div class="wrap">
   <p class="wide big"><a href="mailto:{EMAIL}">Get in touch <span class="accent arrow" aria-hidden="true">→</span></a></p>
   <div class="links">
     <a href="mailto:{EMAIL}">{EMAIL}</a>
@@ -194,7 +188,7 @@ def footer_html():
 </div></footer>"""
 
 
-def page(title, desc, body, up, nav="", path="", og="home", extra_head=""):
+def page(title, desc, body, up, nav="", path="", og="home", extra_head="", home=False):
     return f"""<!doctype html>
 <html lang="en-GB">
 <head>
@@ -218,14 +212,13 @@ def page(title, desc, body, up, nav="", path="", og="home", extra_head=""):
 <link rel="stylesheet" href="{FONT}">
 <link rel="stylesheet" href="{up}assets/site.css">
 <script src="{up}assets/site.js" defer></script>{extra_head}
-{PREVIEW.format(up=up)}
 </head>
-<body>
+<body{' class="home"' if home else ""}>
 {nav_html(up, nav)}
 <main id="main">
 {body}
 </main>
-{footer_html()}
+{footer_html(band=not home)}
 </body>
 </html>
 """
@@ -302,7 +295,7 @@ def home():
   <h1 class="wide name"><span class="line"><span>Jackson</span></span><span class="line"><span>Brocklebank</span></span>
     <span class="sr">. Projects: {", ".join(HOOK_WORDS)}.</span></h1>
   <p class="wide rotator" aria-hidden="true">{words}</p>
-  <p class="lede">Renewable energy engineering at Exeter, then materials science at UCL. I work where the two meet, on the material side of the climate problem.</p>
+  <p class="lede">Renewable energy engineering at Exeter, then materials science at UCL. I'd like to work along the spectrum where the two meet.</p>
 </div></section>
 
 <section class="doors-sec" aria-label="Choose a path"><div class="wrap doors">
@@ -319,7 +312,7 @@ def home():
 </div></section>"""
     return page("Jackson Brocklebank · Engineering and websites",
                 "Materials engineer and web designer. PFAS free coatings, carbon capture, flow batteries and websites.",
-                html, up, extra_head=f'\n<script type="application/ld+json">{person}</script>')
+                html, up, extra_head=f'\n<script type="application/ld+json">{person}</script>', home=True)
 
 
 def websites():
@@ -356,7 +349,6 @@ def engineering():
     html = f"""<div class="wrap">
   <div class="p-head"><h1 class="wide" style="--fit:{fit('Engineering')}">Engineering</h1>
     <ul class="degrees">{degrees}</ul>
-    <p class="lede">Free from May 2027. CV on request.</p>
     <div class="btns"><a class="btn solid" href="mailto:{EMAIL}?subject=CV%20request">Ask for my CV <span class="arrow" aria-hidden="true">→</span></a><a class="btn" href="{LINKEDIN}">LinkedIn</a></div></div>
   <div class="tiles">{tiles}</div>
 </div>"""
