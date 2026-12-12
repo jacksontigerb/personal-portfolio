@@ -163,6 +163,13 @@ ICON = ("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0
         "font-size='30' fill='%236ec8ff'>JB</text></svg>")
 
 
+# Preview switcher for the design options. Only acts on localhost. Remove once an option is chosen.
+PREVIEW = ("<link rel=\"stylesheet\" href=\"{up}assets/fx.css\">\n<script src=\"{up}assets/fx.js\" defer></script>\n"
+           "<script>if(/^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname))try{{var q=new URLSearchParams(location.search).get('fx');"
+           "if(q!==null)localStorage.fx=q.split(',').join(' ');(localStorage.fx||'').split(' ').forEach(function(c){{c&&"
+           "document.documentElement.classList.add('fx-'+c)}})}}catch(e){{}}</script>")
+
+
 def nav_html(up, nav=""):
     cur = lambda n: ' aria-current="page"' if n == nav else ""
     return f"""<a class="skip" href="#main">Skip to content</a>
@@ -211,6 +218,7 @@ def page(title, desc, body, up, nav="", path="", og="home", extra_head=""):
 <link rel="stylesheet" href="{FONT}">
 <link rel="stylesheet" href="{up}assets/site.css">
 <script src="{up}assets/site.js" defer></script>{extra_head}
+{PREVIEW.format(up=up)}
 </head>
 <body>
 {nav_html(up, nav)}
@@ -294,7 +302,7 @@ def home():
   <h1 class="wide name"><span class="line"><span>Jackson</span></span><span class="line"><span>Brocklebank</span></span>
     <span class="sr">. Projects: {", ".join(HOOK_WORDS)}.</span></h1>
   <p class="wide rotator" aria-hidden="true">{words}</p>
-  <p class="lede">Materials engineer and web designer. MSc, UCL. Free from May 2027.</p>
+  <p class="lede">Renewable energy engineering at Exeter, then materials science at UCL. I work where the two meet, on the material side of the climate problem.</p>
 </div></section>
 
 <section class="doors-sec" aria-label="Choose a path"><div class="wrap doors">

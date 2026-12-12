@@ -21,7 +21,7 @@ a{color:inherit}
 p{text-wrap:pretty}
 ::selection{background:var(--accent);color:#000}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;text-transform:none}
 .skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:#000;padding:8px 14px;z-index:99;font-weight:700}
 .skip:focus{left:8px}
 
