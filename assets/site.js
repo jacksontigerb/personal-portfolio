@@ -1,5 +1,3 @@
-document.documentElement.classList.add('js');
-
 // Hook: swap project keywords, two full rounds, then stop (WCAG 2.2.2).
 const rot = document.querySelector('.rotator');
 if (rot) {
@@ -24,15 +22,4 @@ if (rot) {
     if (++steps < max) setTimeout(tick, calm ? 2800 : 1700);
   };
   setTimeout(tick, 1600);
-}
-
-// Fade sections in as they arrive.
-const els = document.querySelectorAll('.reveal');
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -8% 0px' });
-  els.forEach((el) => io.observe(el));
-} else {
-  els.forEach((el) => el.classList.add('in'));
 }
