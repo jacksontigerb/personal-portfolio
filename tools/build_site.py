@@ -36,12 +36,13 @@ def fit(title):
 LEDE = "Renewable energy engineering at Exeter, then materials science at UCL. I'd like to work along the spectrum where the two meet."
 
 ABOUT_LEAD = ("I grew up between Windsor, Cornwall and London, surfing, climbing, studying and getting outside "
-              "whenever I could. Now I'm in Hakuba for a ski season, which sums me up pretty well.")
+              "whenever I could, and now I'm in Hakuba for a ski season. Trying a bit of everything and getting stuck in "
+              "sums me up pretty well.")
 ABOUT = ["I taught myself bike repair well enough to run a small business, then picked up a camera, and these days "
          "it's websites I'm into, with a few more projects on the go.",
          "On the more serious side, I studied renewable energy engineering at Exeter and materials science at UCL, and "
          "this autumn I was at Curtin University in Perth working on carbon capture. Long term, I want to work where "
-         "materials and clean energy meet, making things people actually use."]
+         "materials and clean energy meet."]
 
 ALTS = {
     "pfas": "A water droplet coming down onto a coated sample in the goniometer",
