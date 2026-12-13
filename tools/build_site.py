@@ -156,7 +156,6 @@ def contain(p):
 
 # ---------------------------------------------------------------- template
 
-FONT = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap"
 ICON = ("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' "
         "fill='%230e0e0e'/><text x='32' y='45' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' "
         "font-size='30' fill='%236ec8ff'>JB</text></svg>")
@@ -206,10 +205,9 @@ def page(title, desc, body, up, nav="", path="", og="home", extra_head="", home=
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{ICON}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="{FONT}">
+<link rel="preload" href="{up}assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}assets/site.css">
+<script>(function(d){{var r=d.documentElement;r.classList.add('fl');var go=function(){{r.classList.remove('fl')}};setTimeout(go,1500);if(d.fonts&&d.fonts.load){{d.fonts.load("900 125% 1em Archivo").then(go,go)}}else{{go()}}}})(document);</script>
 <script src="{up}assets/site.js" defer></script>{extra_head}
 </head>
 <body{' class="home"' if home else ""}>
@@ -273,7 +271,7 @@ def project_page(p, section, items, label):
     <a href="../{nxt['slug']}/">Next: {nxt['title']} →</a>
   </nav>
 </div>"""
-    return page(f"{p['title']} · Jackson Brocklebank", p.get("lede", p["line"]), html, up,
+    return page(f"{p['title']} | Jackson Brocklebank", p.get("lede", p["line"]), html, up,
                 nav=section, path=f"{folder}/{p['slug']}/", og=p["slug"])
 
 # ---------------------------------------------------------------- pages
@@ -309,7 +307,7 @@ def home():
   <p class="lede">This winter I'm on a ski season in Hakuba. I climb, surf and run whenever I can.</p>
   <div class="strip">{strip}</div>
 </div></section>"""
-    return page("Jackson Brocklebank · Engineering and websites",
+    return page("Jackson Brocklebank",
                 "Materials engineer and web designer. PFAS free coatings, carbon capture, flow batteries and websites.",
                 html, up, extra_head=f'\n<script type="application/ld+json">{person}</script>', home=True)
 
@@ -337,7 +335,7 @@ def websites():
   </ol>
   <div class="btns"><a class="btn solid" href="mailto:{EMAIL}?subject=Website">Email me about a site <span class="arrow" aria-hidden="true">→</span></a></div>
 </div></section>"""
-    return page("Websites · Jackson Brocklebank", "Websites built by Jackson Brocklebank.", html, up,
+    return page("Websites | Jackson Brocklebank", "Websites built by Jackson Brocklebank.", html, up,
                 nav="web", path="websites/")
 
 
@@ -351,7 +349,7 @@ def engineering():
     <div class="btns"><a class="btn solid" href="mailto:{EMAIL}?subject=CV%20request">Ask for my CV <span class="arrow" aria-hidden="true">→</span></a><a class="btn" href="{LINKEDIN}">LinkedIn</a></div></div>
   <div class="tiles">{tiles}</div>
 </div>"""
-    return page("Engineering · Jackson Brocklebank",
+    return page("Engineering | Jackson Brocklebank",
                 "MSc Advanced Materials Science, UCL (Distinction). BEng Renewable Energy Engineering, Exeter. PFAS free coatings, carbon capture, flow batteries and builds.",
                 html, up, nav="eng", path="engineering/")
 
@@ -363,7 +361,7 @@ def not_found():
   <p class="lede">That page doesn't exist, or it moved in the redesign.</p>
   <div class="btns"><a class="btn solid" href="{up}">Home</a><a class="btn" href="{up}engineering/">Engineering</a><a class="btn" href="{up}websites/">Websites</a></div>
 </div></div>"""
-    return page("Not found · Jackson Brocklebank", "Page not found.", html, up, path="404.html")
+    return page("Not found | Jackson Brocklebank", "Page not found.", html, up, path="404.html")
 
 
 def redirect(to, anchors=None):
