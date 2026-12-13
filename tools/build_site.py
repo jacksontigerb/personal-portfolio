@@ -35,13 +35,18 @@ def fit(title):
 
 LEDE = "Renewable energy engineering at Exeter, then materials science at UCL. I'd like to work along the spectrum where the two meet."
 
-ABOUT_LEAD = "I'm happiest outdoors, and I've been filming what I get up to since I was young."
-ABOUT = ["Lately I've been building websites, mostly for people whose work is visual, and I'd like to take on a few more.",
-         "I studied renewable energy engineering at Exeter, then materials science at UCL, and spent the autumn at "
-         "Curtin University in Perth working on carbon capture. In the long run I'd like to work where materials "
-         "and renewable energy meet.",
-         "The rest of the time I'm skiing, climbing, surfing or running, or fixing bikes with my dad at home. "
-         "This winter I'm on a ski season in Hakuba."]
+ABOUT_LEAD = ("I grew up near Windsor with the outdoors, sport and adventure all around me, and I've been filming it "
+              "for as long as I can remember.")
+ABOUT = ["Now that life's getting a little more serious, I've started thinking properly about what I'd like to do and "
+         "what I'm good at. I studied renewable energy engineering at Exeter, then materials science at UCL, and spent "
+         "this autumn at Curtin University in Perth working on carbon capture. Where I'd like to end up is somewhere "
+         "materials and renewable energy meet, making things people use.",
+         "What I'm best at is sticking with something until it's right. My first balsa bridge collapsed as soon as it "
+         "was pushed sideways, so we braced it, and it ended up the only one in our group that held. The bike business "
+         "was the same, teaching myself one repair at a time. Websites are the newest place I do that, and I'd like to "
+         "take on a few more.",
+         "Outside all that I'm usually skiing, climbing, surfing or running, or fixing bikes with my dad when I'm home, "
+         "and this winter I'm on a ski season in Hakuba."]
 
 ALTS = {
     "pfas": "A water droplet coming down onto a coated sample in the goniometer",
