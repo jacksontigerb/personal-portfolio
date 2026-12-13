@@ -287,7 +287,7 @@ def home():
                      {"@type": "CollegeOrUniversity", "name": "University of Exeter"}],
         "sameAs": [LINKEDIN, GITHUB]}, ensure_ascii=False)
     web_door = pic('nzgreen-heli', '', up, '(max-width: 800px) 150vw, 1500px', cls='heli', eager=True)
-    eng_door = pic('curtin-grind', '', up, '(max-width: 800px) 100vw, 50vw', eager=True)
+    eng_door = pic('solar', '', up, '(max-width: 800px) 150vw, 1500px', eager=True, style='object-position:35% center')
     html = f"""<section class="hook"><div class="wrap">
   <h1 class="wide name"><span class="line"><span>Jackson</span></span><span class="line"><span>Brocklebank</span></span>
     <span class="sr">. Projects: {", ".join(HOOK_WORDS)}.</span></h1>
