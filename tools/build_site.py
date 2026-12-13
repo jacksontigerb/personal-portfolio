@@ -9,7 +9,7 @@ from pathlib import Path
 from html import escape
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = "https://jacksontigerb.github.io/personal-portfolio/"
+SITE = "https://jacksontigerbrocklebank.com/"
 EMAIL = "jacksontiger2004@icloud.com"
 LINKEDIN = "https://www.linkedin.com/in/jacksontigerb"
 GITHUB = "https://github.com/jacksontigerb"
@@ -114,8 +114,7 @@ ABOUT_PICS = [("ski", "On the slopes"),
               ("dolomites", "Mid backflip off a rock into an alpine lake in the Dolomites"),
               ("climbing", "Bouldering up a sandstone outcrop"),
               ("surf", "Surfing, carving off the top of a wave"),
-              ("senegal", "On a boat in Senegal, the city across the water"),
-              ("marathon", "Friends at the London Marathon finish holding GO TIGGY signs")]
+              ("senegal", "On a boat in Senegal, the city across the water")]
 
 # Old addresses on experience.html, sent to where that work lives now.
 OLD_ANCHORS = {"p-pfas": "work/pfas-coating/", "p-curtin": "engineering/curtin/",
@@ -282,15 +281,15 @@ def project_page(p, section, items, label):
 def home():
     up = ""
     words = "".join(f"<span>{w}</span>" for w in HOOK_WORDS)
-    strip = "".join(pic(n, a, up, "(max-width: 800px) 33vw, 16vw") for n, a in ABOUT_PICS)
+    strip = "".join(pic(n, a, up, "(max-width: 800px) 75vw, 32vw") for n, a in ABOUT_PICS)
     person = json.dumps({
         "@context": "https://schema.org", "@type": "Person", "name": "Jackson Brocklebank", "url": SITE,
         "jobTitle": "Materials engineer",
         "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University College London"},
                      {"@type": "CollegeOrUniversity", "name": "University of Exeter"}],
         "sameAs": [LINKEDIN, GITHUB]}, ensure_ascii=False)
-    web_door = pic('nzgreen-reel', '', up, '(max-width: 800px) 100vw, 50vw')
-    eng_door = pic('curtin-grind', '', up, '(max-width: 800px) 100vw, 50vw')
+    web_door = pic('nzgreen-heli', '', up, '(max-width: 800px) 150vw, 1500px', cls='heli', eager=True)
+    eng_door = pic('curtin-grind', '', up, '(max-width: 800px) 100vw, 50vw', eager=True)
     html = f"""<section class="hook"><div class="wrap">
   <h1 class="wide name"><span class="line"><span>Jackson</span></span><span class="line"><span>Brocklebank</span></span>
     <span class="sr">. Projects: {", ".join(HOOK_WORDS)}.</span></h1>
@@ -299,13 +298,13 @@ def home():
 </div></section>
 
 <section class="doors-sec" aria-label="Choose a path"><div class="wrap doors">
-  <a class="door reveal" href="websites/">{web_door}
+  <a class="door" href="websites/">{web_door}
     <div class="label"><h2 class="wide">Websites <span class="arrow" aria-hidden="true">→</span></h2><p>Sites for filmmakers and research.</p></div></a>
-  <a class="door reveal" href="engineering/">{eng_door}
+  <a class="door" href="engineering/">{eng_door}
     <div class="label"><h2 class="wide">Engineering <span class="arrow" aria-hidden="true">→</span></h2><p>Coatings, carbon capture, batteries, builds.</p></div></a>
 </div></section>
 
-<section class="outside"><div class="wrap reveal">
+<section class="outside"><div class="wrap">
   <h2 class="wide">Outside</h2>
   <p class="lede">This winter I'm on a ski season in Hakuba. I climb, surf and run whenever I can.</p>
   <div class="strip">{strip}</div>
@@ -358,7 +357,7 @@ def engineering():
 
 
 def not_found():
-    up = "/personal-portfolio/"
+    up = "/"
     html = f"""<div class="wrap"><div class="p-head">
   <h1 class="wide" style="--fit:{fit('Not found')}">Not found</h1>
   <p class="lede">That page doesn't exist, or it moved in the redesign.</p>

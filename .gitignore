@@ -3,3 +3,6 @@
 # generator check sheets
 tools/pixel-gen/sheet.png
 tools/pixel-gen/rolemap.png
+
+# taste-skill audit output
+.taste-skill/
