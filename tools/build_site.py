@@ -13,7 +13,6 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://jacksontigerbrocklebank.com/"
 EMAIL = "jacksontiger2004@icloud.com"
 LINKEDIN = "https://www.linkedin.com/in/jacksontigerb"
-GITHUB = "https://github.com/jacksontigerb"
 
 # Advance of each character in the heading face (Archivo, 125% wide, weight 900, tracking -.03em), in ems.
 # Measured in the browser; used to size each page title so its longest word fits.
@@ -211,7 +210,6 @@ def footer_html():
   <div class="links">
     <a href="mailto:{EMAIL}">{EMAIL}</a>
     <a href="{LINKEDIN}" rel="me">LinkedIn</a>
-    <a href="{GITHUB}" rel="me">GitHub</a>
   </div>
 </div></footer>"""
 
@@ -317,7 +315,7 @@ def home():
         "alternateName": "Jackson Tiger Brocklebank", "url": SITE, "jobTitle": "Materials engineer",
         "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University College London"},
                      {"@type": "CollegeOrUniversity", "name": "University of Exeter"}],
-        "sameAs": [LINKEDIN, GITHUB]}, ensure_ascii=False)
+        "sameAs": [LINKEDIN]}, ensure_ascii=False)
     door = lambda n, **k: pic(n, "", up, cover(n, 4 / 3, (801, 31), (0, 90)), **k)
     doors = [("Websites", "Sites for filmmakers and research.", "websites/",
               door("nzgreen-heli", style="object-position:30% center")),
@@ -398,22 +396,18 @@ def section_page(key, title, items, desc, head):
     return page(f"{title} | Jackson Brocklebank", desc, html, up, nav=key, path=f"{SECTIONS[key]}/")
 
 
-CV_BTNS = (f'<div class="btns"><a class="btn solid" href="mailto:{EMAIL}?subject=CV%20request">Ask for my CV '
-           f'<span class="arrow" aria-hidden="true">→</span></a><a class="btn" href="{LINKEDIN}">LinkedIn</a></div>')
-
-
 def research():
     degrees = "".join(f"<li><strong>{d}</strong><span>{g}</span></li>" for d, g in DEGREES)
     return section_page("res", "Research", RESEARCH,
                         "MSc Advanced Materials Science, UCL (Distinction). BEng Renewable Energy Engineering, Exeter. "
                         "PFAS free coatings, carbon capture and flow batteries.",
-                        f'\n    <ul class="degrees">{degrees}</ul>\n    {CV_BTNS}')
+                        f'\n    <ul class="degrees">{degrees}</ul>')
 
 
 def engineering():
     return section_page("eng", "Engineering", ENGINEERING,
                         "Builds by Jackson Brocklebank: a £50 hydroturbine, a solar boat, a balsa bridge, a maze robot and a bike repair business.",
-                        f"\n    {CV_BTNS}")
+                        "")
 
 
 def not_found():
