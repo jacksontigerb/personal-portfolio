@@ -5,6 +5,9 @@ Run from the repo root, with the path to a Chromium build:
 """
 import sys
 import asyncio
+import threading
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from PIL import Image
 
@@ -13,17 +16,6 @@ import build_site as b  # noqa: E402
 
 OUT = b.ROOT / "assets/og"
 W, H = 1200, 630
-
-CARD = """<!doctype html><html><head>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=block">
-<style>
-html,body{margin:0;width:1200px;height:630px;background:#0e0e0e}
-body{display:flex;flex-direction:column;justify-content:center;padding:0 88px;box-sizing:border-box;
-     font-family:Archivo;font-stretch:125%;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:.92}
-.n{color:#f2efe8;font-size:96px}
-.k{color:#6ec8ff;font-size:52px;margin-top:28px}
-</style></head><body><div class="n">Jackson<br>Brocklebank</div><div class="k">Engineering and websites</div></body></html>"""
-
 
 def project_card(p):
     im = Image.open(b.ROOT / f"assets/img/{p['img']}-1600.webp").convert("RGB")
@@ -39,20 +31,29 @@ def project_card(p):
 
 
 async def name_card(exe):
+    """The home page's first screen at 1200 x 630, without the nav: the name in the sky over the backflip."""
     from playwright.async_api import async_playwright
-    async with async_playwright() as pw:
-        browser = await pw.chromium.launch(executable_path=exe)
-        page = await browser.new_page(viewport={"width": W, "height": H})
-        await page.set_content(CARD)
-        await page.evaluate("document.fonts.load('expanded 900 96px Archivo').then(() => document.fonts.ready)")
-        await page.wait_for_timeout(500)
-        await page.screenshot(path=str(OUT / "home.jpg"), type="jpeg", quality=88)
-        await browser.close()
+    handler = partial(SimpleHTTPRequestHandler, directory=str(b.ROOT))
+    handler.log_message = lambda *a: None
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        async with async_playwright() as pw:
+            browser = await pw.chromium.launch(executable_path=exe)
+            page = await browser.new_page(viewport={"width": W, "height": H}, reduced_motion="reduce")
+            await page.goto(f"http://127.0.0.1:{server.server_port}/")
+            await page.evaluate("document.fonts.ready")
+            await page.add_style_tag(content=".nav{display:none}")
+            await page.wait_for_timeout(600)
+            await page.screenshot(path=str(OUT / "home.jpg"), type="jpeg", quality=86)
+            await browser.close()
+    finally:
+        server.shutdown()
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for p in b.ENGINEERING + b.WEBSITES:
+    for p in b.RESEARCH + b.ENGINEERING + b.WEBSITES:
         if not p.get("href"):
             project_card(p).save(OUT / f"{p['slug']}.jpg", "JPEG", quality=82, optimize=True)
             print("wrote", p["slug"])

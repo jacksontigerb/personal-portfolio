@@ -3,6 +3,7 @@
 Run from the repo root:  python3 tools/build_site.py
 The PFAS case study in work/pfas-coating/ is written by hand and not touched here.
 Share images in assets/og/ come from tools/make_og.py (run it after changing a hero image).
+The backflip on the home page is a sprite sheet made by the scripts in tools/flip/; its numbers are in tools/flip.json.
 """
 import json
 from pathlib import Path
@@ -14,24 +15,32 @@ EMAIL = "jacksontiger2004@icloud.com"
 LINKEDIN = "https://www.linkedin.com/in/jacksontigerb"
 GITHUB = "https://github.com/jacksontigerb"
 
-# Width of each capital in the heading face (Archivo, 125% wide, weight 900), in ems.
-# Measured in the browser; used to size each project title so its longest word fits.
-ADV = {'0': .801, '1': .721, '2': .799, '3': .803, '4': .809, '5': .803, '6': .805, '7': .745,
-       '8': .818, '9': .805, 'A': .944, 'B': .92, 'C': .929, 'D': .923, 'E': .85, 'F': .797,
-       'G': 1.002, 'H': .999, 'I': .385, 'J': .754, 'K': .978, 'L': .776, 'M': 1.168, 'N': .997,
-       'O': .998, 'P': .855, 'Q': .998, 'R': .933, 'S': .872, 'T': .867, 'U': .979, 'V': .928,
-       'W': 1.22, 'X': .951, 'Y': .956, 'Z': .867, '£': .789, '.': .371, ',': .371, ':': .361}
+# Advance of each character in the heading face (Archivo, 125% wide, weight 900, tracking -.03em), in ems.
+# Measured in the browser; used to size each page title so its longest word fits.
+ADV = {'0': .781, '1': .701, '2': .779, '3': .783, '4': .789, '5': .783, '6': .785, '7': .725, '8': .798,
+       '9': .785, 'A': .924, 'B': .9, 'C': .909, 'D': .903, 'E': .83, 'F': .777, 'G': .982, 'H': .979,
+       'I': .365, 'J': .734, 'K': .958, 'L': .756, 'M': 1.148, 'N': .977, 'O': .978, 'P': .835, 'Q': .978,
+       'R': .913, 'S': .852, 'T': .847, 'U': .959, 'V': .908, 'W': 1.2, 'X': .931, 'Y': .936, 'Z': .847,
+       'a': .778, 'b': .765, 'c': .779, 'd': .765, 'e': .781, 'f': .496, 'g': .768, 'h': .758, 'i': .314,
+       'j': .312, 'k': .743, 'l': .314, 'm': 1.171, 'n': .758, 'o': .78, 'p': .765, 'q': .765, 'r': .485,
+       's': .717, 't': .515, 'u': .758, 'v': .72, 'w': 1.137, 'x': .801, 'y': .72, 'z': .655, '£': .769,
+       '.': .351, ',': .351, ':': .341, "'": .294, '’': .294}
 
 
 def fit(title):
     """Em width of the longest word in a heading, with a little room to spare."""
-    return round(max(sum(ADV.get(c, .95) for c in w) for w in title.upper().split()) * 1.03, 2)
+    return round(max(sum(ADV.get(c, .8) for c in w) for w in title.split()) * 1.03, 2)
 
 
 # ---------------------------------------------------------------- content
 
-HOOK_WORDS = ["PFAS free", "Carbon capture", "Flow batteries", "Websites",
-              "Hydro power", "Solar boats", "Adventure"]
+LEDE = "Renewable energy engineering at Exeter, then materials science at UCL. I'd like to work along the spectrum where the two meet."
+
+ABOUT = ["My dissertation at Exeter, on flow batteries, got a first, and I finished the MSc at UCL with a Distinction. "
+         "The MSc project was a PFAS free water repellent coating, made with Finisterre and tested on their fabric.",
+         "From September to November 2026 I was at Curtin University in Perth, making strontium orthosilicate and "
+         "measuring how it takes up CO₂. At sixteen I started a bike repair business, and I still fix bikes with my dad at home.",
+         "I ski, climb, surf and run whenever I can, and this winter I'm on a ski season in Hakuba."]
 
 ALTS = {
     "pfas": "A water droplet coming down onto a coated sample in the goniometer",
@@ -54,7 +63,7 @@ ALTS = {
     "dwr-phone": "The fluorine free DWR site on a phone",
 }
 
-ENGINEERING = [
+RESEARCH = [
     dict(slug="pfas", href="../work/pfas-coating/", title="PFAS free coating", img="pfas",
          line="My MSc at UCL, with Finisterre. 132 to 135° on cotton, matching Finisterre's own finish on their fabric (132°)."),
     dict(slug="curtin", title="Carbon capture", img="curtin-grind",
@@ -72,6 +81,9 @@ ENGINEERING = [
                 ("Grade", "First")],
          body=["Flow batteries keep energy in tanks and power in a separate stack, so each can be sized on its own. I compared zinc bromine, iron chromium, metal air, lithium based and vanadium.",
                "Vanadium won for grid scale: the electrolyte can't contaminate itself, and a stack lasts 10,000 to 20,000 deep cycles."]),
+]
+
+ENGINEERING = [
     dict(slug="hydro", title="£50 hydroturbine", img="hydro",
          line="Built at Exeter for about £50 and tested in a stream. It lit a bulb.",
          lede="A hydroturbine built at Exeter for about £50, then tested in a stream. It made enough power to light a bulb."),
@@ -110,18 +122,25 @@ WEBSITES = [
 DEGREES = [("MSc Advanced Materials Science", "UCL, Distinction"),
            ("BEng Renewable Energy Engineering", "Exeter, 2:1 with a first class dissertation")]
 
-ABOUT_PICS = [("ski", "On the slopes"),
-              ("dolomites", "Mid backflip off a rock into an alpine lake in the Dolomites"),
-              ("climbing", "Bouldering up a sandstone outcrop"),
+ABOUT_PICS = [("climbing", "Bouldering up a sandstone outcrop"),
               ("surf", "Surfing, carving off the top of a wave"),
-              ("senegal", "On a boat in Senegal, the city across the water")]
+              ("senegal", "On a boat in Senegal, the city across the water"),
+              ("bikes", "A bike on the repair stand in the garden")]
 
 # Old addresses on experience.html, sent to where that work lives now.
-OLD_ANCHORS = {"p-pfas": "work/pfas-coating/", "p-curtin": "engineering/curtin/",
-               "p-redox": "engineering/redox/", "p-hydro": "engineering/hydro/",
+OLD_ANCHORS = {"p-pfas": "work/pfas-coating/", "p-curtin": "research/curtin/",
+               "p-redox": "research/redox/", "p-hydro": "engineering/hydro/",
                "p-solar": "engineering/solar/", "p-bridge": "engineering/bridge/",
                "p-bikes": "engineering/bikes/", "p-maze": "engineering/maze/",
                "p-site": "websites/", "contact": "./#contact"}
+
+# Pages that moved when Research got its own section: old address, new address.
+MOVED = {"engineering/curtin/": "research/curtin/", "engineering/redox/": "research/redox/"}
+
+# The backflip's sprite sheet: frame count, grid, cell size (% of the photo's width), the film cutout's
+# centre (% of the photo), and for each frame the top and bottom of the figure and the x of its lowest part
+# (fractions of a cell, from its centre). tools/flip/README.md says how they were made.
+FLIP = json.loads((ROOT / "tools/flip.json").read_text())
 
 # ---------------------------------------------------------------- images
 
@@ -151,32 +170,43 @@ def pic(name, alt, up, sizes, cls="", eager=False, vt="", style=""):
             f'alt="{escape(alt)}" {load} decoding="async"{cls}{css}>')
 
 
+def cover(name, box, *widths):
+    """A sizes list for a picture cropped to fill a box of the given aspect ratio. A wide photo in a narrower box
+    is shown wider than the box, so the browser is told so and picks a sharp enough file.
+    widths: (min viewport width or 0, box width in vw), largest viewport first."""
+    w, h = _webp_size(ROOT / f"assets/img/{name}-1600.webp")
+    f = max(1, (w / h) / box)
+    return ", ".join(f"(min-width: {m}px) {round(v * f)}vw" if m else f"{round(v * f)}vw" for m, v in widths)
+
+
 def contain(p):
     return f"object-fit:contain;background:{p['bg']}" if p.get("bg") else ""
 
 # ---------------------------------------------------------------- template
 
 ICON = ("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' "
-        "fill='%230e0e0e'/><text x='32' y='45' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' "
-        "font-size='30' fill='%236ec8ff'>JB</text></svg>")
+        "fill='%231f3cff'/><text x='32' y='45' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' "
+        "font-size='30' fill='%23ffffff'>JB</text></svg>")
+
+SECTIONS = {"web": "websites", "res": "research", "eng": "engineering"}
 
 
-def nav_html(up, nav=""):
+def nav_html(up, nav="", over=False):
     cur = lambda n: ' aria-current="page"' if n == nav else ""
     return f"""<a class="skip" href="#main">Skip to content</a>
-<header class="nav"><div class="wrap">
-  <a class="brand" href="{up or './'}" aria-label="Jackson Brocklebank, home">JB<span>.</span></a>
+<header class="nav{' over' if over else ''}"><div class="wrap">
+  <a class="brand" href="{up or './'}" aria-label="Jackson Brocklebank, home">JB</a>
   <nav aria-label="Main"><ul>
     <li><a href="{up}websites/"{cur('web')}>Websites</a></li>
+    <li><a href="{up}research/"{cur('res')}>Research</a></li>
     <li><a href="{up}engineering/"{cur('eng')}>Engineering</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul></nav>
 </div></header>"""
 
 
-def footer_html(band=True):
-    cls = ' class="band"' if band else ""
-    return f"""<footer id="contact"{cls}><div class="wrap">
+def footer_html():
+    return f"""<footer id="contact" class="band"><div class="wrap">
   <p class="wide big"><a href="mailto:{EMAIL}">Get in touch <span class="accent arrow" aria-hidden="true">→</span></a></p>
   <div class="links">
     <a href="mailto:{EMAIL}">{EMAIL}</a>
@@ -194,7 +224,7 @@ def page(title, desc, body, up, nav="", path="", og="home", extra_head="", home=
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(desc)}">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#1f3cff">
 <link rel="canonical" href="{SITE}{path}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{SITE}{path}">
@@ -211,21 +241,25 @@ def page(title, desc, body, up, nav="", path="", og="home", extra_head="", home=
 <script src="{up}assets/site.js" defer></script>{extra_head}
 </head>
 <body{' class="home"' if home else ""}>
-{nav_html(up, nav)}
+{nav_html(up, nav, over=home)}
 <main id="main">
 {body}
 </main>
-{footer_html(band=not home)}
+{footer_html()}
 </body>
 </html>
 """
 
 
-def tile(p, up):
+def tile(p, up, i=0, n=1):
     own = not p.get("href")
-    img = pic(p['img'], '', up, '(min-width: 1200px) 25vw, (min-width: 560px) 50vw, 100vw',
-              vt=f"vt-{p['slug']}" if own else "", style=contain(p))
-    return f"""<a class="tile reveal" href="{p.get('href') or p['slug'] + '/'}">
+    last = i == n - 1                                      # the last tile runs two wide where a row would end short
+    wide3, wide2 = last and n % 3 == 2, last and n % 2 == 1
+    sizes = (f"(min-width: 1000px) {66 if wide3 else 33}vw, (min-width: 560px) {100 if wide2 else 50}vw, 100vw"
+             if p.get("bg") else
+             cover(p['img'], 4 / 3, (1000, 66 if wide3 else 33), (560, 100 if wide2 else 50), (0, 100)))
+    img = pic(p['img'], '', up, sizes, vt=f"vt-{p['slug']}" if own else "", style=contain(p))
+    return f"""<a class="tile" href="{p.get('href') or p['slug'] + '/'}">
   <div class="pic">{img}</div>
   <div class="txt"><h2 class="wide">{p['title']}</h2><p>{p['line']}</p></div>
 </a>"""
@@ -234,21 +268,21 @@ def tile(p, up):
 def project_page(p, section, items, label):
     up = "../../"
     facts = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in p.get("facts", []))
-    facts = f'<dl class="facts reveal">{facts}</dl>' if facts else ""
+    facts = f'<dl class="facts">{facts}</dl>' if facts else ""
     body = "".join(f"<p>{t}</p>" for t in p.get("body", []))
-    body = f'<div class="body reveal">{body}</div>' if body else ""
+    body = f'<div class="body">{body}</div>' if body else ""
     gal = ""
     if p.get("gallery"):
         figs = ""
         for n in p["gallery"]:
             cls = ' class="phone"' if n.endswith("phone") else ""
             figs += f'<figure{cls}>{pic(n, ALTS[n], up, "(max-width: 800px) 100vw, 50vw")}</figure>'
-        gal = f'<div class="gallery reveal">{figs}</div>'
+        gal = f'<div class="gallery">{figs}</div>'
     visit = (f'<div class="btns"><a class="btn solid" href="{p["url"]}">Visit {p["title"]} '
              f'<span class="arrow" aria-hidden="true">→</span></a></div>') if p.get("url") else ""
     own = [x for x in items if not x.get("href")]
     nxt = own[(own.index(p) + 1) % len(own)]
-    folder = "websites" if section == "web" else "engineering"
+    folder = SECTIONS[section]
     w, h = _webp_size(ROOT / f"assets/img/{p['img']}-1600.webp")
     portrait = h > w
     hero = pic(p['img'], ALTS[p['img']], up,
@@ -278,38 +312,53 @@ def project_page(p, section, items, label):
 
 def home():
     up = ""
-    words = "".join(f"<span>{w}</span>" for w in HOOK_WORDS)
-    strip = "".join(pic(n, a, up, "(max-width: 800px) 75vw, 32vw") for n, a in ABOUT_PICS)
     person = json.dumps({
-        "@context": "https://schema.org", "@type": "Person", "name": "Jackson Brocklebank", "url": SITE,
-        "jobTitle": "Materials engineer",
+        "@context": "https://schema.org", "@type": "Person", "name": "Jackson Brocklebank",
+        "alternateName": "Jackson Tiger Brocklebank", "url": SITE, "jobTitle": "Materials engineer",
         "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University College London"},
                      {"@type": "CollegeOrUniversity", "name": "University of Exeter"}],
         "sameAs": [LINKEDIN, GITHUB]}, ensure_ascii=False)
-    web_door = pic('nzgreen-heli', '', up, '(max-width: 800px) 150vw, 1500px', cls='heli', eager=True)
-    eng_door = pic('solar', '', up, '(max-width: 800px) 150vw, 1500px', eager=True, style='object-position:35% center')
-    html = f"""<section class="hook"><div class="wrap">
-  <h1 class="wide name"><span class="line"><span>Jackson</span></span><span class="line"><span>Brocklebank</span></span>
-    <span class="sr">. Projects: {", ".join(HOOK_WORDS)}.</span></h1>
-  <p class="wide rotator" aria-hidden="true">{words}</p>
-  <p class="lede">Renewable energy engineering at Exeter, then materials science at UCL. I'd like to work along the spectrum where the two meet.</p>
+    door = lambda n, **k: pic(n, "", up, cover(n, 4 / 3, (801, 31), (0, 90)), **k)
+    doors = [("Websites", "Sites for filmmakers and research.", "websites/",
+              door("nzgreen-heli", style="object-position:30% center")),
+             ("Research", "Coatings, carbon capture, flow batteries.", "research/", door("pfas")),
+             ("Engineering", "Hydroturbine, solar boat, robot, bikes.", "engineering/",
+              door("hydro", style="object-position:center 40%"))]
+    doors = "".join(f"""
+  <a class="door" href="{h}"><div class="ph">{im}<i class="ring"></i><i class="ring"></i></div>
+    <h2 class="wide">{n} <span class="arrow" aria-hidden="true">→</span></h2><p>{d}</p></a>""" for n, d, h, im in doors)
+    pics = "".join(pic(n, a, up, cover(n, 4 / 5, (801, 23), (0, 45))) for n, a in ABOUT_PICS)
+    about = "".join(f"<p>{t}</p>" for t in ABOUT)
+    F = FLIP
+    nums = lambda xs: ",".join(f"{x:g}" for x in xs)
+    diver = (f'<div class="diver" aria-hidden="true" data-frames="{F["frames"]}" data-cols="{F["cols"]}" '
+             f'data-rows="{F["rows"]}" data-cell="{F["cell_pct"]}" data-x="{F["film_x"]}" data-y="{F["film_y"]}" '
+             f'data-top="{nums(F["top"])}" data-bottom="{nums(F["bottom"])}" data-bx="{nums(F["bx"])}"></div>')
+    html = f"""<section class="leap" aria-labelledby="name">
+  <div class="stage">
+    <img class="bg" src="assets/img/dolomites-bg.webp" width="1600" height="1080" alt="A backflip off a rock into an alpine lake in the Dolomites, with friends watching from the top" fetchpriority="high">
+    <i class="scrim"></i>
+    <h1 class="name" id="name"><span class="l1"><span>Jackson</span> <span>Tiger</span></span> <span class="l2">Brocklebank</span></h1>
+    <img class="me" src="assets/img/dolomites-jumper.webp" width="1600" height="1080" alt="" fetchpriority="high">
+  </div>
+</section>
+{diver}
+<section class="intro"><div class="wrap">
+  <p>{LEDE}</p>
+  <div class="doors">{doors}
+  </div>
 </div></section>
 
-<section class="doors-sec" aria-label="Choose a path"><div class="wrap doors">
-  <a class="door" href="websites/">{web_door}
-    <div class="label"><h2 class="wide">Websites <span class="arrow" aria-hidden="true">→</span></h2><p>Sites for filmmakers and research.</p></div></a>
-  <a class="door" href="engineering/">{eng_door}
-    <div class="label"><h2 class="wide">Engineering <span class="arrow" aria-hidden="true">→</span></h2><p>Coatings, carbon capture, batteries, builds.</p></div></a>
-</div></section>
-
-<section class="outside"><div class="wrap">
-  <h2 class="wide">Outside</h2>
-  <p class="lede">This winter I'm on a ski season in Hakuba. I climb, surf and run whenever I can.</p>
-  <div class="strip">{strip}</div>
+<section class="about" id="about"><div class="wrap">
+  <h2 class="wide">About</h2>
+  <div class="txt">{about}</div>
+  <div class="pics">{pics}</div>
 </div></section>"""
+    head = (f'\n<link rel="preload" href="assets/img/flip-sheet.webp" as="image" fetchpriority="low">'
+            f'\n<script type="application/ld+json">{person}</script>')
     return page("Jackson Brocklebank",
                 "Materials engineer and web designer. PFAS free coatings, carbon capture, flow batteries and websites.",
-                html, up, extra_head=f'\n<script type="application/ld+json">{person}</script>', home=True)
+                html, up, extra_head=head, home=True)
 
 
 def websites():
@@ -317,7 +366,7 @@ def websites():
     cases = ""
     for p in WEBSITES:
         img = pic(p['img'], '', up, '(max-width: 800px) 100vw, 60vw', vt=f"vt-{p['slug']}")
-        cases += f"""<a class="case reveal" href="{p['slug']}/">
+        cases += f"""<a class="case" href="{p['slug']}/">
   <div class="pic">{img}</div>
   <div class="txt"><h2 class="wide">{p['title']}</h2><p>{p['line']}</p></div>
 </a>"""
@@ -326,7 +375,7 @@ def websites():
     <p class="lede">Fast, hand built sites that put the work first.</p></div>
   <div class="cases">{cases}</div>
 </div>
-<section><div class="wrap reveal">
+<section><div class="wrap">
   <h2 class="wide">How it works</h2>
   <ol class="steps">
     <li><h3 class="wide">Chat</h3><p>What the site is for and who it's for.</p></li>
@@ -339,19 +388,32 @@ def websites():
                 nav="web", path="websites/")
 
 
-def engineering():
+def section_page(key, title, items, desc, head):
     up = "../"
-    tiles = "".join(tile(p, up) for p in ENGINEERING)
-    degrees = "".join(f"<li><strong>{d}</strong><span>{g}</span></li>" for d, g in DEGREES)
+    tiles = "".join(tile(p, up, i, len(items)) for i, p in enumerate(items))
     html = f"""<div class="wrap">
-  <div class="p-head"><h1 class="wide" style="--fit:{fit('Engineering')}">Engineering</h1>
-    <ul class="degrees">{degrees}</ul>
-    <div class="btns"><a class="btn solid" href="mailto:{EMAIL}?subject=CV%20request">Ask for my CV <span class="arrow" aria-hidden="true">→</span></a><a class="btn" href="{LINKEDIN}">LinkedIn</a></div></div>
+  <div class="p-head"><h1 class="wide" style="--fit:{fit(title)}">{title}</h1>{head}</div>
   <div class="tiles">{tiles}</div>
 </div>"""
-    return page("Engineering | Jackson Brocklebank",
-                "MSc Advanced Materials Science, UCL (Distinction). BEng Renewable Energy Engineering, Exeter. PFAS free coatings, carbon capture, flow batteries and builds.",
-                html, up, nav="eng", path="engineering/")
+    return page(f"{title} | Jackson Brocklebank", desc, html, up, nav=key, path=f"{SECTIONS[key]}/")
+
+
+CV_BTNS = (f'<div class="btns"><a class="btn solid" href="mailto:{EMAIL}?subject=CV%20request">Ask for my CV '
+           f'<span class="arrow" aria-hidden="true">→</span></a><a class="btn" href="{LINKEDIN}">LinkedIn</a></div>')
+
+
+def research():
+    degrees = "".join(f"<li><strong>{d}</strong><span>{g}</span></li>" for d, g in DEGREES)
+    return section_page("res", "Research", RESEARCH,
+                        "MSc Advanced Materials Science, UCL (Distinction). BEng Renewable Energy Engineering, Exeter. "
+                        "PFAS free coatings, carbon capture and flow batteries.",
+                        f'\n    <ul class="degrees">{degrees}</ul>\n    {CV_BTNS}')
+
+
+def engineering():
+    return section_page("eng", "Engineering", ENGINEERING,
+                        "Builds by Jackson Brocklebank: a £50 hydroturbine, a solar boat, a balsa bridge, a maze robot and a bike repair business.",
+                        f"\n    {CV_BTNS}")
 
 
 def not_found():
@@ -359,7 +421,7 @@ def not_found():
     html = f"""<div class="wrap"><div class="p-head">
   <h1 class="wide" style="--fit:{fit('Not found')}">Not found</h1>
   <p class="lede">That page doesn't exist, or it moved in the redesign.</p>
-  <div class="btns"><a class="btn solid" href="{up}">Home</a><a class="btn" href="{up}engineering/">Engineering</a><a class="btn" href="{up}websites/">Websites</a></div>
+  <div class="btns"><a class="btn solid" href="{up}">Home</a><a class="btn" href="{up}websites/">Websites</a><a class="btn" href="{up}research/">Research</a><a class="btn" href="{up}engineering/">Engineering</a></div>
 </div></div>"""
     return page("Not found | Jackson Brocklebank", "Page not found.", html, up, path="404.html")
 
@@ -369,13 +431,13 @@ def redirect(to, anchors=None):
     if anchors:
         script = (f"<script>var m={json.dumps(anchors)};"
                   f"location.replace(m[location.hash.slice(1)]||{json.dumps(to)});</script>\n")
-    canon = SITE + (to if to != "./" else "")
+    canon = SITE + (to.lstrip("/") if to != "./" else "")
     return f"""<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><title>Jackson Brocklebank</title>
 <meta name="robots" content="noindex">
 {script}<meta http-equiv="refresh" content="0; url={to}"><link rel="canonical" href="{canon}">
 <link rel="icon" href="{ICON}">
-<style>html{{background:#0e0e0e;color:#f2efe8;font:18px system-ui;padding:24px}}a{{color:#6ec8ff}}</style>
+<style>html{{background:#1f3cff;color:#fff;font:18px system-ui;padding:24px}}a{{color:#fff}}</style>
 </head><body><a href="{to}">This page has moved.</a></body></html>
 """
 
@@ -390,12 +452,17 @@ def write(rel, text):
 if __name__ == "__main__":
     write("index.html", home())
     write("websites/index.html", websites())
+    write("research/index.html", research())
     write("engineering/index.html", engineering())
     for p in WEBSITES:
         write(f"websites/{p['slug']}/index.html", project_page(p, "web", WEBSITES, "websites"))
-    for p in ENGINEERING:
+    for p in RESEARCH:
         if not p.get("href"):
-            write(f"engineering/{p['slug']}/index.html", project_page(p, "eng", ENGINEERING, "engineering"))
+            write(f"research/{p['slug']}/index.html", project_page(p, "res", RESEARCH, "research"))
+    for p in ENGINEERING:
+        write(f"engineering/{p['slug']}/index.html", project_page(p, "eng", ENGINEERING, "engineering"))
+    for old, new in MOVED.items():
+        write(f"{old}index.html", redirect("/" + new))
     write("404.html", not_found())
     write("experience.html", redirect("engineering/", OLD_ANCHORS))
     write("play.html", redirect("./"))

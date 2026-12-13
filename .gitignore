@@ -9,3 +9,6 @@ tools/pixel-gen/rolemap.png
 
 # Cloudflare build output
 .cloudflare/
+
+# Python
+__pycache__/
