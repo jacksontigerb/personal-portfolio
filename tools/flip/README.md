@@ -36,4 +36,9 @@ The splash, from the same video, with the scripts in `tools/splash/`:
    for the burst, then every 2nd, then every 3rd), graded to the film's warm white, with grain, and each
    frame's start time.
 
-Python needs numpy, pillow and opencv-python-headless (`uv run --with ...`). Then run `tools/build_site.py`.
+The trees: `python trees.py` writes `assets/img/dolomites-trees.webp`, a mask of the tree tops on the right of
+the photo. `.trees` in `site.css` lays the photo and the scrim over the name again through it, so the end of
+Brocklebank's k sits behind the trees.
+
+Python needs numpy, pillow and opencv-python-headless (`uv run --with ...`; `trees.py` needs scipy too). Then run
+`tools/build_site.py`.

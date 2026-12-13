@@ -323,7 +323,7 @@ def home():
         "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University College London"},
                      {"@type": "CollegeOrUniversity", "name": "University of Exeter"}],
         "sameAs": [LINKEDIN]}, ensure_ascii=False)
-    door = lambda n, **k: pic(n, "", up, cover(n, 4 / 3, (801, 31), (0, 90)), **k)
+    door = lambda n, **k: pic(n, "", up, cover(n, 5 / 4, (801, 31), (0, 90)), **k)
     doors = [("Websites", "Sites for filmmakers and research.", "websites/",
               door("nzgreen-heli", style="object-position:30% center")),
              ("Research", "Coatings, carbon capture, flow batteries.", "research/", door("pfas")),
@@ -333,7 +333,7 @@ def home():
   <a class="door" href="{h}"><div class="ph">{im}</div>
     <h2 class="wide">{n} <span class="arrow" aria-hidden="true">→</span></h2><p>{d}</p></a>""" for n, d, h, im in doors)
     pics = "".join(pic(n, a, up, cover(n, 4 / 5, (801, 23), (0, 45))) for n, a in ABOUT_PICS)
-    about = "".join(f"<p>{t}</p>" for t in ABOUT)
+    about = f'<p class="lead">{LEDE}</p>' + "".join(f"<p>{t}</p>" for t in ABOUT)
     F, S = FLIP, SPLASH
     nums = lambda xs: ",".join(f"{x:g}" for x in xs)
     diver = (f'<div class="diver" aria-hidden="true" data-frames="{F["frames"]}" data-cols="{F["cols"]}" '
@@ -351,13 +351,13 @@ def home():
     <img class="bg" src="assets/img/dolomites-bg.webp" width="1600" height="1080" alt="A backflip off a rock into an alpine lake in the Dolomites, with friends watching from the top" fetchpriority="high">
     <i class="scrim"></i>
     <h1 class="name" id="name"><span class="n1">Jackson</span> <span class="n2">Tiger</span> <span class="n3">Brocklebank</span></h1>
+    <i class="trees"></i>
     <img class="me" src="assets/img/dolomites-me.webp" width="188" height="136" alt="" fetchpriority="high" style="left:26.875%;top:35.556%;width:11.75%">
     {diver}
     {splash}
   </div>
 </section>
-<section class="intro"><div class="wrap">
-  <p>{LEDE}</p>
+<section class="paths"><div class="wrap">
   <div class="doors">{doors}
   </div>
 </div></section>
