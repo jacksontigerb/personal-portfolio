@@ -1,8 +1,3 @@
-// The old GitHub Pages address forwards to the real domain, keeping the page and anchor.
-if (location.hostname.endsWith('github.io')) {
-  location.replace('https://jacksontigerbrocklebank.com' + location.pathname.replace(/^\/personal-portfolio/, '') + location.search + location.hash);
-}
-
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Hook: swap project keywords, two full rounds, then stop (WCAG 2.2.2).
