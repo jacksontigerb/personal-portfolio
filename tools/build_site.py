@@ -124,12 +124,12 @@ WEBSITES = [
 DEGREES = [("MSc Advanced Materials Science", "UCL, Distinction"),
            ("BEng Renewable Energy Engineering", "Exeter, 2:1 with a first class dissertation")]
 
-ABOUT_PICS = [("ski", "A ski slope in the sun, mountains and pine trees behind"),
-              ("climbing", "Bouldering up a sandstone outcrop"),
-              ("surf", "Surfing, carving off the top of a wave"),
-              ("newyork", "Sitting on the Brooklyn Bridge in New York"),
-              ("senegal", "On a boat in Senegal, the city across the water"),
-              ("bikes", "A bike on the repair stand in the garden")]
+ABOUT_PICS = [("ski-powder", "Skiing fresh powder in falling snow", "center 55%"),
+              ("dolomites", "A backflip off a rock into an alpine lake in the Dolomites", "30% center"),
+              ("surf-cornwall", "Surfing in Cornwall, carving off the top of a wave", "35% center"),
+              ("senegal-fish", "Out fishing on a pirogue off Senegal, a fresh catch held up behind", "40% center"),
+              ("dolomites-dusk", "Looking out over the Dolomites at dusk", "center 70%"),
+              ("graduation", "Graduation day with family", "75% center")]
 
 # Old addresses on experience.html, sent to where that work lives now.
 OLD_ANCHORS = {"p-pfas": "work/pfas-coating/", "p-curtin": "research/curtin/",
@@ -337,7 +337,7 @@ def home():
     doors = "".join(f"""
   <a class="door" href="{h}"><div class="ph">{im}</div>
     <h2 class="wide">{n} <span class="arrow" aria-hidden="true">→</span></h2><p>{d}</p></a>""" for n, d, h, im in doors)
-    pics = "".join(pic(n, a, up, cover(n, 1, (801, 31), (0, 45))) for n, a in ABOUT_PICS)
+    pics = "".join(pic(n, a, up, cover(n, 1, (801, 31), (0, 45)), style=f"object-position:{op}") for n, a, op in ABOUT_PICS)
     about = f'<p class="lead">{ABOUT_LEAD}</p>' + "".join(f"<p>{t}</p>" for t in ABOUT)
     F, S = FLIP, SPLASH
     nums = lambda xs: ",".join(f"{x:g}" for x in xs)
