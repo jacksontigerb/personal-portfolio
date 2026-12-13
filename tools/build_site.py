@@ -140,6 +140,13 @@ MOVED = {"engineering/curtin/": "research/curtin/", "engineering/redox/": "resea
 # centre (% of the photo), and for each frame the top and bottom of the figure and the x of its lowest part
 # (fractions of a cell, from its centre). tools/flip/README.md says how they were made.
 FLIP = json.loads((ROOT / "tools/flip.json").read_text())
+# The splash, cut from the same phone video: frame count, grid, cell width (% of the photo's width), its
+# aspect, where he goes in (fractions of a cell) and each frame's start in ms (the last number is the end).
+SPLASH = json.loads((ROOT / "tools/splash.json").read_text())
+# The water line where he goes into the lake, and the far shore, in the film photo's pixels (1600 x 1080).
+# Once his hands are below the far shore he looks to be in the water, so from there he goes in by himself.
+# How far out he goes in is --ex in site.css: further on wide screens, so he crosses the name.
+WATER_Y, SHORE_Y = 1000, 944
 
 # ---------------------------------------------------------------- images
 
@@ -323,24 +330,32 @@ def home():
              ("Engineering", "Hydroturbine, solar boat, robot, bikes.", "engineering/",
               door("hydro", style="object-position:center 40%"))]
     doors = "".join(f"""
-  <a class="door" href="{h}"><div class="ph">{im}<i class="ring"></i><i class="ring"></i></div>
+  <a class="door" href="{h}"><div class="ph">{im}</div>
     <h2 class="wide">{n} <span class="arrow" aria-hidden="true">→</span></h2><p>{d}</p></a>""" for n, d, h, im in doors)
     pics = "".join(pic(n, a, up, cover(n, 4 / 5, (801, 23), (0, 45))) for n, a in ABOUT_PICS)
     about = "".join(f"<p>{t}</p>" for t in ABOUT)
-    F = FLIP
+    F, S = FLIP, SPLASH
     nums = lambda xs: ",".join(f"{x:g}" for x in xs)
     diver = (f'<div class="diver" aria-hidden="true" data-frames="{F["frames"]}" data-cols="{F["cols"]}" '
              f'data-rows="{F["rows"]}" data-cell="{F["cell_pct"]}" data-x="{F["film_x"]}" data-y="{F["film_y"]}" '
-             f'data-top="{nums(F["top"])}" data-bottom="{nums(F["bottom"])}" data-bx="{nums(F["bx"])}"></div>')
+             f'data-water="{WATER_Y / 10.8:.4f}" data-shore="{SHORE_Y / 10.8:.4f}" '
+             f'data-top="{nums(F["top"])}" data-bottom="{nums(F["bottom"])}"></div>')
+    # the splash's cell sits with the point where he goes in on the water, right of the gauge post
+    cell_h = S["w"] * 16 / S["aspect"]
+    top = (WATER_Y - S["by"] * cell_h) / 10.8
+    splash = (f'<div class="splash" aria-hidden="true" data-frames="{S["frames"]}" data-cols="{S["cols"]}" '
+              f'data-rows="{S["rows"]}" data-t="{nums(S["t"])}" '
+              f'style="--bx:{S["bx"] * S["w"]:.3f}%;top:{top:.3f}%;width:{S["w"]}%;aspect-ratio:{S["aspect"]}"></div>')
     html = f"""<section class="leap" aria-labelledby="name">
   <div class="stage">
     <img class="bg" src="assets/img/dolomites-bg.webp" width="1600" height="1080" alt="A backflip off a rock into an alpine lake in the Dolomites, with friends watching from the top" fetchpriority="high">
     <i class="scrim"></i>
-    <h1 class="name" id="name"><span class="l1"><span>Jackson</span> <span>Tiger</span></span> <span class="l2">Brocklebank</span></h1>
-    <img class="me" src="assets/img/dolomites-jumper.webp" width="1600" height="1080" alt="" fetchpriority="high">
+    <h1 class="name" id="name"><span class="n1">Jackson</span> <span class="n2">Tiger</span> <span class="n3">Brocklebank</span></h1>
+    <img class="me" src="assets/img/dolomites-me.webp" width="188" height="136" alt="" fetchpriority="high" style="left:26.875%;top:35.556%;width:11.75%">
+    {diver}
+    {splash}
   </div>
 </section>
-{diver}
 <section class="intro"><div class="wrap">
   <p>{LEDE}</p>
   <div class="doors">{doors}
@@ -353,6 +368,7 @@ def home():
   <div class="pics">{pics}</div>
 </div></section>"""
     head = (f'\n<link rel="preload" href="assets/img/flip-sheet.webp" as="image" fetchpriority="low">'
+            f'\n<link rel="preload" href="assets/img/splash-sheet.webp" as="image" fetchpriority="low">'
             f'\n<script type="application/ld+json">{person}</script>')
     return page("Jackson Brocklebank",
                 "Materials engineer and web designer. PFAS free coatings, carbon capture, flow batteries and websites.",

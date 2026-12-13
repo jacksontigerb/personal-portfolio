@@ -1,7 +1,7 @@
 /* Jackson Brocklebank, portfolio. Blue and white, wide heavy type. */
-/* Archivo, served from this site (SIL Open Font License). Variable: weight 400-900, width 100-125%. */
-@font-face{font-family:'Archivo';font-style:normal;font-weight:400 900;font-stretch:100% 125%;font-display:swap;src:url(fonts/archivo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Archivo';font-style:normal;font-weight:400 900;font-stretch:100% 125%;font-display:swap;src:url(fonts/archivo-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* Archivo, served from this site (SIL Open Font License). Variable: weight 400-900, width 62-125%. */
+@font-face{font-family:'Archivo';font-style:normal;font-weight:400 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:400 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
   color-scheme:dark;
   --bg:#1f3cff;
@@ -57,35 +57,45 @@ main>.wrap:last-child{padding-bottom:clamp(64px, 9vw, 120px)}
 .arrow{display:inline-block;transition:transform .3s var(--ease)}
 a:hover .arrow{transform:translateX(5px)}
 
-/* home: the leap. The film photo fills the first screen. Its own 1600 x 1080 frame is kept as the stage,
-   so the name and the cutout of the jump stay on the same spot of the picture at every size. */
+/* home: the leap. The film photo fills the first screen and runs on below it, so the lake he lands in is
+   on the page. Its own 1600 x 1080 frame is kept as the stage, so the name, the cutout of the jump and the
+   splash stay on the same spot of the picture at every size. */
 .nav.over{position:absolute;left:0;right:0;top:0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
 .nav.over .wrap{max-width:none;padding:0 3vw}
 .nav.over ul a{color:#fff}
-.leap{--h:max(100svh, 480px);position:relative;height:var(--h);overflow:hidden;padding:0;background:#c9c8d0}
-.stage{--sw:max(100vw, calc(var(--h) * 1600 / 1080));--sh:calc(var(--sw) * 1080 / 1600);--px:1;--py:.15;
+.leap{--h:max(100svh, 480px, 67.5vw);position:relative;height:var(--h);overflow:hidden;padding:0;background:#c9c8d0}
+.stage{--sw:max(100vw, calc(var(--h) * 1600 / 1080));--sh:calc(var(--sw) * 1080 / 1600);--px:1;--py:.15;--ex:800;
   position:absolute;width:var(--sw);height:var(--sh);left:calc((100vw - var(--sw)) * var(--px));top:calc((var(--h) - var(--sh)) * var(--py));container-type:inline-size}
 .stage img{position:absolute;inset:0;width:100%;height:100%}
 .stage .bg{z-index:1}
-/* the sky darkens towards the top, like a graduated filter, so the white nav and name read against it */
+/* the sky darkens towards the top and behind the name, like a graduated filter, so the white nav and name
+   read against it */
 .scrim{position:absolute;z-index:1;inset:0;pointer-events:none;
-  background:linear-gradient(rgba(14,20,60,.47), rgba(14,20,60,.4) 8%, rgba(14,20,60,.24) 24%, rgba(14,20,60,.1) 38%, rgba(14,20,60,0) 52%)}
-/* the name fills the sky: two lines set to one width, from the cliff edge to the right margin */
-.leap .name{position:absolute;z-index:2;left:16.9%;top:10.4%;color:#fff;font-weight:900;font-stretch:125%;line-height:.86;white-space:nowrap;text-shadow:0 .02em .3em rgba(30,30,70,.12)}
-.leap .name span{display:block;letter-spacing:-.035em}
-.leap .name .l1{font-size:calc(80.1cqw / 8.649)}
-.leap .name .l1>span{display:inline}
-.leap .name .l2{font-size:calc(80.1cqw / 7.756);margin-top:.07em}
-.stage .me{z-index:3}
-.leap .name .l1,.leap .name .l2{animation:fade 1s cubic-bezier(.16,1,.3,1) both}
-.leap .name .l2{animation-delay:.1s}
+  background:radial-gradient(62% 58% at 74% 34%, rgba(14,20,60,.3), rgba(14,20,60,.14) 55%, rgba(14,20,60,0)),
+    linear-gradient(rgba(14,20,60,.47), rgba(14,20,60,.4) 8%, rgba(14,20,60,.24) 24%, rgba(14,20,60,.1) 38%, rgba(14,20,60,0) 52%)}
+/* the name: three lines set to one width (--wb, the width of the ink), right aligned in the sky beside him.
+   At that width the wide cut makes Jackson and Tiger tall, and the narrow cut squashes Brocklebank to fit.
+   Every number is a share of --wb measured from the font: each line's size, its first letter's side bearing,
+   and its top, set so Tiger's g clears the k and l under it. On very wide screens it is kept short enough to
+   end on the first screen. */
+.leap .name{--wb:min(55cqw, calc((100svh - 6.5cqw - 24px) / .624));position:absolute;z-index:2;right:3cqw;top:6.5cqw;width:var(--wb);height:calc(var(--wb) * .624);color:#fff;font-weight:900;line-height:1;white-space:nowrap}
+.leap .name span{position:absolute;display:block;letter-spacing:-.02em;text-shadow:0 0 .4em rgba(20,25,70,.16);animation:fade 1s cubic-bezier(.16,1,.3,1) both}
+.leap .name .n1{font-stretch:125%;font-size:calc(var(--wb) * .18983);left:calc(var(--wb) * -.00418);top:calc(var(--wb) * -.01993)}
+.leap .name .n2{font-stretch:125%;font-size:calc(var(--wb) * .30902);left:calc(var(--wb) * -.0071);top:calc(var(--wb) * .11802);animation-delay:.07s}
+.leap .name .n3{font-stretch:62.5%;font-size:calc(var(--wb) * .23104);left:calc(var(--wb) * -.00936);top:calc(var(--wb) * .42914);animation-delay:.14s}
+/* him, cut out of the film where he is (430, 384 in the photo's pixels), in front of the name */
+.stage .me{z-index:3;inset:auto;height:auto}
 /* until the font is in (a script in the head adds .fl, at most 1.5 s), the name waits so nothing changes size mid entrance */
 .fl .leap .name span{animation-play-state:paused}
 @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-/* the diver: the rest of the flip, from the video, one frame per step of the scroll (site.js) */
-.diver{position:absolute;left:0;top:0;z-index:15;pointer-events:none;background:url(img/flip-sheet.webp) 0 0/500% 500% no-repeat;visibility:hidden;will-change:transform}
+/* the diver: the rest of the flip, from the video, one frame per step of the scroll, in front of the name.
+   Then the splash, from the same video, where he goes in (site.js plays it) */
+.diver{position:absolute;left:0;top:0;z-index:4;pointer-events:none;background:url(img/flip-sheet.webp) 0 0/500% 500% no-repeat;visibility:hidden;will-change:transform}
 .diving .diver{visibility:visible}
+/* --ex is where he goes in, in the photo's pixels; the cell's own point of entry is 43% across it */
+.splash{position:absolute;z-index:5;left:calc(var(--ex) * 1% / 16 - var(--bx));pointer-events:none;background:url(img/splash-sheet.webp) 0 0/600% 500% no-repeat;visibility:hidden}
+.splash.on{visibility:visible}
 
 .intro{padding:clamp(72px, 10vw, 128px) 0 0}
 .intro .wrap{display:grid;grid-template-columns:repeat(3, 1fr);gap:clamp(40px, 5vw, 64px) clamp(16px, 2vw, 24px)}
@@ -98,11 +108,6 @@ a:hover .arrow{transform:translateX(5px)}
 .door h2{font-size:clamp(26px, 2.8vw, 40px);display:flex;align-items:center;gap:.35em;margin-top:20px}
 .door h2 .arrow{font-weight:300;font-stretch:100%}
 .door p{color:var(--muted);margin-top:8px}
-/* the landing: rings spread from where he goes in (site.js moves the photos as they take his weight) */
-.ring{position:absolute;z-index:2;left:var(--sx, 50%);top:4%;width:2%;aspect-ratio:4/1;border:2px solid #fff;border-radius:50%;transform:translate(-50%, -50%);opacity:0;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
-.splash .ring{animation:ring 1.2s cubic-bezier(.1,.65,.3,1) forwards}
-.splash .ring+.ring{animation-delay:.16s}
-@keyframes ring{0%{width:2%;opacity:1}70%{opacity:.5}100%{width:90%;opacity:0}}
 
 .about{padding:clamp(96px, 12vw, 160px) 0 clamp(72px, 9vw, 120px)}
 .about .wrap{display:grid;grid-template-columns:repeat(3, 1fr);gap:clamp(16px, 2vw, 24px)}
@@ -198,22 +203,13 @@ footer ::selection{background:var(--bg);color:#fff}
   .tiles>:last-child:nth-child(3n+2){grid-column:span 2}
   .tile .pic{height:calc((100cqi - 2 * var(--g)) / 3 * .75)}
 }
-/* narrow windows: the photo shows more of the cliff and the name sits top left, across the width. --w is capped
-   so the name always ends above him (his head is 36% of the way down the photo; the name starts 72px down). */
-@media (max-width:800px),(max-aspect-ratio:5/4){
+/* tall windows: the photo moves so he is at the left and the lake he lands in is in view, and the name sits
+   above him, across the width. --wb is capped so the name always ends above him (his top is 35% of the way
+   down the photo; the name starts 76px down, under the nav). */
+@media (max-aspect-ratio:5/4){
   .nav.over .wrap{padding:0 var(--pad)}
-  .stage{--px:.27}
-  .leap .name{--w:min(calc(100vw - 2 * var(--pad)), calc(164 * var(--h) / 100 - 383px));left:calc((var(--sw) - 100vw) * .27 + var(--pad));top:72px}
-  .leap .name .l1{font-size:calc(var(--w) / 8.649)}
-  .leap .name .l2{font-size:calc(var(--w) / 7.756)}
-}
-/* portrait screens: three lines, one width, so Tiger comes out biggest and the name fills the sky above him */
-@media (orientation:portrait){
-  .leap .name{--w:min(calc(100vw - 2 * var(--pad)), calc(61.5 * var(--h) / 100 - 123px))}
-  .leap .name .l1>span{display:block}
-  .leap .name .l1>span:first-child{font-size:calc(var(--w) / 5.224)}
-  .leap .name .l1>span:last-child{font-size:calc(var(--w) / 3.17)}
-  .leap .name .l2{margin-top:.3em}
+  .stage{--px:.3;--ex:650}
+  .leap .name{--wb:min(calc(100vw - 2 * var(--pad)), calc((var(--h) * .352 - 76px) / .624));right:calc((var(--sw) - 100vw) * (1 - var(--px)) + var(--pad));top:76px}
 }
 @media (max-width:800px){
   .intro .wrap{grid-template-columns:1fr}
@@ -253,7 +249,7 @@ footer ::selection{background:var(--bg);color:#fff}
 ::view-transition-old(vt-nzgreen),::view-transition-new(vt-nzgreen),
 ::view-transition-old(vt-dwr),::view-transition-new(vt-dwr){height:100%;object-fit:cover;overflow:clip}
 
-@media print{.diver,.scrim{display:none}}
+@media print{.diver,.splash,.scrim{display:none}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
