@@ -6,7 +6,7 @@ if (location.hostname.endsWith('github.io')) {
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Hook: swap project keywords, two full rounds, then stop (WCAG 2.2.2).
-// A word squeezes shut where it stands and the next stretches open, so nothing crosses the line.
+// The old word fades out and the next fades in, rising a little.
 const rot = document.querySelector('.rotator');
 if (rot) {
   const words = [...rot.children];
