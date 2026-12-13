@@ -66,7 +66,7 @@ RESEARCH = [
     dict(slug="pfas", href="../work/pfas-coating/", title="PFAS free coating", img="pfas",
          line="My MSc at UCL, with Finisterre. 132 to 135° on cotton, matching Finisterre's own finish on their fabric (132°)."),
     dict(slug="curtin", title="Carbon capture", img="curtin-grind",
-         line="Made strontium orthosilicate at Curtin University, Perth, and measured how it locks away CO₂.",
+         line="Made strontium orthosilicate at Curtin University, Perth, and measured how quickly it takes up CO₂.",
          lede="Ten weeks at Curtin University in Perth as a visiting research associate, studying how a silicate takes up CO₂ in water. A model for carbon removal on mine sites.",
          facts=[("Where", "CAEMT, WASM, Curtin"), ("When", "Sep to Nov 2026"),
                 ("Largest batch", "107 g, ground by hand"), ("Result", "Fully carbonated in 1 hour")],
@@ -74,23 +74,23 @@ RESEARCH = [
                "In CO₂ saturated water it turned fully to strontium carbonate within an hour. The calcium version nearly did. Forsterite didn't react at all."],
          gallery=["curtin-mill", "curtin-powder", "curtin-furnace"]),
     dict(slug="redox", title="Flow batteries", img="redox", bg="#253e5d",
-         line="My BEng dissertation, graded a first. Five grid storage chemistries compared, and vanadium came out ahead.",
+         line="My BEng dissertation, graded a first. Five grid storage chemistries compared, and vanadium was the strongest option for grid storage.",
          lede="My BEng dissertation at Exeter, on redox flow batteries for storing wind and solar on the grid. Graded a first.",
          facts=[("Chemistries", "5 compared"), ("Interviews", "3, industry and research"),
                 ("Grade", "First")],
          body=["Flow batteries keep energy in tanks and power in a separate stack, so each can be sized on its own. I compared zinc bromine, iron chromium, metal air, lithium based and vanadium.",
-               "Vanadium won for grid scale: the electrolyte can't contaminate itself, and a stack lasts 10,000 to 20,000 deep cycles."]),
+               "Vanadium was the best fit for grid scale: the electrolyte can't contaminate itself, and a stack lasts 10,000 to 20,000 deep cycles."]),
 ]
 
 ENGINEERING = [
     dict(slug="hydro", title="£50 hydroturbine", img="hydro",
-         line="Built at Exeter for about £50 and tested in a stream. It lit a bulb.",
+         line="Built at Exeter for about £50. Our first prototype powered a light bulb from a stream.",
          lede="A hydroturbine built at Exeter for about £50, then tested in a stream. It made enough power to light a bulb."),
     dict(slug="solar", title="Solar boat", img="solar",
          line="An Exeter team build, designed, machined and raced in the Netherlands.",
          lede="A solar powered boat built by a team at Exeter. I worked on the CAD and the workshop fabrication. Drawing to water in eight months, then raced in the Netherlands."),
     dict(slug="bridge", title="Balsa bridge", img="bridge",
-         line="The only bridge in our Exeter group to hold under full load.",
+         line="A team build at Exeter, from project management to mechanical design. The only bridge in our group to hold under full load.",
          lede="A team balsa bridge at Exeter. My prototype collapsed when pushed sideways, so we added lateral bracing. On test day it carried a large radio controlled car, the only bridge in the group that held."),
     dict(slug="bikes", title="Brocklebikes", img="bikes",
          line="A bike repair business I started at sixteen. 495+ bikes fixed.",
@@ -386,7 +386,8 @@ def websites():
 </a>"""
     html = f"""<div class="wrap">
   <div class="p-head"><h1 class="wide" style="--fit:{fit('Websites')}">Websites</h1>
-    <p class="lede">Fast, hand built sites that put the work first.</p></div>
+    <p class="lede">Fast hand built websites made by me.</p>
+    <ul class="sells"><li>Fully customisable</li><li>Affordable</li><li>Quick turnaround</li><li>Works on any screen</li></ul></div>
   <div class="cases">{cases}</div>
 </div>
 <section><div class="wrap">
