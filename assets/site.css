@@ -125,8 +125,8 @@ a:hover .arrow{transform:translateX(5px)}
 .about .txt p+p{margin-top:1em}
 .about .txt .lead{font-size:clamp(24px, 2.6vw, 38px);line-height:1.22;font-weight:500;letter-spacing:-.01em;max-width:none}
 .about .txt .lead+p{margin-top:clamp(24px, 3vw, 40px)}
-.about .pics{grid-column:1 / -1;display:grid;grid-template-columns:repeat(4, 1fr);gap:clamp(12px, 1.5vw, 16px);margin-top:clamp(24px, 3vw, 40px)}
-.about .pics img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.about .pics{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3, 1fr);gap:clamp(12px, 1.5vw, 16px);margin-top:clamp(24px, 3vw, 40px)}
+.about .pics img{width:100%;aspect-ratio:1;object-fit:cover}
 
 /* section index tiles: the last one runs two wide wherever a row would otherwise end short */
 .tiles{--g:clamp(12px, 2vw, 24px);display:grid;grid-template-columns:1fr;gap:var(--g);margin-top:clamp(32px, 5vw, 56px);container-type:inline-size}

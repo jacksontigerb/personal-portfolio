@@ -35,11 +35,13 @@ def fit(title):
 
 LEDE = "Renewable energy engineering at Exeter, then materials science at UCL. I'd like to work along the spectrum where the two meet."
 
-ABOUT = ["My dissertation at Exeter, on flow batteries, got a first, and I finished the MSc at UCL with a Distinction. "
-         "The MSc project was a PFAS free water repellent coating, made with Finisterre and tested on their fabric.",
-         "From September to November 2026 I was at Curtin University in Perth, making strontium orthosilicate and "
-         "measuring how it takes up CO₂. At sixteen I started a bike repair business, and I still fix bikes with my dad at home.",
-         "I ski, climb, surf and run whenever I can, and this winter I'm on a ski season in Hakuba."]
+ABOUT_LEAD = "I'm happiest outdoors, and I've been filming what I get up to since I was young."
+ABOUT = ["Lately I've been building websites, mostly for people whose work is visual, and I'd like to take on a few more.",
+         "I studied renewable energy engineering at Exeter, then materials science at UCL, and spent the autumn at "
+         "Curtin University in Perth working on carbon capture. In the long run I'd like to work where materials "
+         "and renewable energy meet.",
+         "The rest of the time I'm skiing, climbing, surfing or running, or fixing bikes with my dad at home. "
+         "This winter I'm on a ski season in Hakuba."]
 
 ALTS = {
     "pfas": "A water droplet coming down onto a coated sample in the goniometer",
@@ -121,8 +123,10 @@ WEBSITES = [
 DEGREES = [("MSc Advanced Materials Science", "UCL, Distinction"),
            ("BEng Renewable Energy Engineering", "Exeter, 2:1 with a first class dissertation")]
 
-ABOUT_PICS = [("climbing", "Bouldering up a sandstone outcrop"),
+ABOUT_PICS = [("ski", "A ski slope in the sun, mountains and pine trees behind"),
+              ("climbing", "Bouldering up a sandstone outcrop"),
               ("surf", "Surfing, carving off the top of a wave"),
+              ("newyork", "Sitting on the Brooklyn Bridge in New York"),
               ("senegal", "On a boat in Senegal, the city across the water"),
               ("bikes", "A bike on the repair stand in the garden")]
 
@@ -332,8 +336,8 @@ def home():
     doors = "".join(f"""
   <a class="door" href="{h}"><div class="ph">{im}</div>
     <h2 class="wide">{n} <span class="arrow" aria-hidden="true">→</span></h2><p>{d}</p></a>""" for n, d, h, im in doors)
-    pics = "".join(pic(n, a, up, cover(n, 4 / 5, (801, 23), (0, 45))) for n, a in ABOUT_PICS)
-    about = f'<p class="lead">{LEDE}</p>' + "".join(f"<p>{t}</p>" for t in ABOUT)
+    pics = "".join(pic(n, a, up, cover(n, 1, (801, 31), (0, 45))) for n, a in ABOUT_PICS)
+    about = f'<p class="lead">{ABOUT_LEAD}</p>' + "".join(f"<p>{t}</p>" for t in ABOUT)
     F, S = FLIP, SPLASH
     nums = lambda xs: ",".join(f"{x:g}" for x in xs)
     diver = (f'<div class="diver" aria-hidden="true" data-frames="{F["frames"]}" data-cols="{F["cols"]}" '
