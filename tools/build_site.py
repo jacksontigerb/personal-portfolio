@@ -35,8 +35,8 @@ def fit(title):
 
 LEDE = "Renewable energy engineering at Exeter, then materials science at UCL. I'd like to work along the spectrum where the two meet."
 
-ABOUT_LEAD = ("I grew up near Windsor with the outdoors, sport and adventure all around me, and I've been filming it "
-              "for as long as I can remember.")
+ABOUT_LEAD = ("I grew up near Windsor, and I've always loved anything with a bit of adventure in it, from skiing to "
+              "exploring a new country. I've been into camera work since I was young, too.")
 ABOUT = ["Now that life's getting a little more serious, I've started thinking properly about what I'd like to do and "
          "what I'm good at. I studied renewable energy engineering at Exeter, then materials science at UCL, and spent "
          "this autumn at Curtin University in Perth working on carbon capture. Where I'd like to end up is somewhere "
