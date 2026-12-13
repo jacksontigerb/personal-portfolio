@@ -6,3 +6,6 @@ tools/pixel-gen/rolemap.png
 
 # taste-skill audit output
 .taste-skill/
+
+# Cloudflare build output
+.cloudflare/
