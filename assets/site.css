@@ -63,12 +63,12 @@ a:hover .arrow{transform:translateX(5px)}
    splash stay on the same spot of the picture at every size. */
 .nav.over{position:absolute;left:0;right:0;top:0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
 .nav.over .wrap{max-width:none;padding:0 3vw}
-.nav.over ul a{color:#fff}
+.nav.over .brand,.nav.over ul a{color:#fff}
 .leap{--h:max(100svh, 480px, 67.5vw);position:relative;height:var(--h);overflow:hidden;padding:0;background:#c9c8d0}
 .stage{--sw:max(100vw, calc(var(--h) * 1600 / 1080));--sh:calc(var(--sw) * 1080 / 1600);--px:1;--py:.15;--ex:800;
   position:absolute;width:var(--sw);height:var(--sh);left:calc((100vw - var(--sw)) * var(--px));top:calc((var(--h) - var(--sh)) * var(--py));container-type:inline-size;
-  --scrim:radial-gradient(62% 58% at 74% 34%, rgba(14,20,60,.3), rgba(14,20,60,.14) 55%, rgba(14,20,60,0)),
-    linear-gradient(rgba(14,20,60,.47), rgba(14,20,60,.4) 8%, rgba(14,20,60,.24) 24%, rgba(14,20,60,.1) 38%, rgba(14,20,60,0) 52%)}
+  --scrim:radial-gradient(62% 58% at 74% 34%, rgba(8,10,16,.3), rgba(8,10,16,.14) 55%, rgba(8,10,16,0)),
+    linear-gradient(rgba(8,10,16,.47), rgba(8,10,16,.4) 8%, rgba(8,10,16,.24) 24%, rgba(8,10,16,.1) 38%, rgba(8,10,16,0) 52%)}
 .stage img{position:absolute;inset:0;width:100%;height:100%}
 .stage .bg{z-index:1}
 /* the sky darkens towards the top and behind the name, like a graduated filter, so the white nav and name
@@ -81,7 +81,7 @@ a:hover .arrow{transform:translateX(5px)}
    Sizes come from the font's ink at -.02em: Jackson is 5.268 times its size wide, Tiger 3.236 (both the wide
    cut), Brocklebank 4.328 (the narrow cut); the baseline sits .83 of the size down the line. */
 .leap .name{--u:min(.0625cqw, calc((100svh - 40px) / 584));position:absolute;z-index:2;inset:0;color:#fff;font-weight:900;line-height:1;white-space:nowrap}
-.leap .name span{position:absolute;display:block;letter-spacing:-.02em;text-shadow:0 0 .4em rgba(20,25,70,.16);animation:fade 1s cubic-bezier(.16,1,.3,1) both}
+.leap .name span{position:absolute;display:block;letter-spacing:-.02em;text-shadow:0 0 .4em rgba(8,10,16,.16);animation:fade 1s cubic-bezier(.16,1,.3,1) both}
 /* Jackson's ink runs from x 280 to 1552; on a squarer window, where the left of the photo is cut off, it starts
    3vw in from the window's edge instead */
 .leap .name .n1{--f:calc(min(1272 * var(--u), 97vw - 3cqw) / 5.268);font-stretch:125%;font-size:var(--f);right:calc(3cqw - var(--f) * .039);top:calc(301.4 * var(--u) - var(--f) * .83)}
@@ -130,31 +130,28 @@ a:hover .arrow{transform:translateX(5px)}
 .about .pics img{width:100%;aspect-ratio:1;object-fit:cover}
 
 /* section index tiles: the last one runs two wide wherever a row would otherwise end short */
-.tiles{--g:clamp(12px, 2vw, 24px);display:grid;grid-template-columns:1fr;gap:var(--g);margin-top:clamp(32px, 5vw, 56px);container-type:inline-size}
-.tile{display:flex;flex-direction:column;text-decoration:none;background:var(--bg-2);transition:background .2s}
-.tile:hover{background:#e9ebf1}
-.tile .pic{aspect-ratio:4/3;overflow:hidden}
+.tiles{--g:clamp(12px, 2vw, 24px);display:grid;grid-template-columns:1fr;gap:clamp(36px, 5vw, 56px) var(--g);margin-top:clamp(32px, 5vw, 56px);container-type:inline-size}
+.tile{display:flex;flex-direction:column;text-decoration:none}
+.tile .pic{aspect-ratio:4/3;overflow:hidden;background:var(--bg-2)}
 .tile img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
 .tile:hover img{transform:scale(1.05)}
-.tile .txt{padding:clamp(16px, 5cqi, 24px);flex:1}
-.tile h2{font-size:clamp(20px, 2.1cqi, 26px);line-height:1}
-.tile p{color:var(--muted);margin-top:10px;font-size:16px;line-height:1.45}
+.tile .txt{padding-top:18px;flex:1}
+.tile h2{font-size:clamp(20px, 2.1cqi, 26px);line-height:1;transition:color .2s}
+.tile p{color:var(--muted);margin-top:8px;font-size:16px;line-height:1.45;max-width:46ch}
 
 /* website case cards */
 .cases{display:grid;gap:clamp(16px, 3vw, 32px);margin-top:clamp(32px, 5vw, 56px)}
-.case{display:grid;grid-template-columns:1.5fr 1fr;text-decoration:none;background:var(--bg-2);overflow:hidden}
-.case .pic{overflow:hidden;aspect-ratio:16/10}
+.case{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(20px, 3vw, 40px);text-decoration:none}
+.case+.case{border-top:1px solid var(--line);padding-top:clamp(16px, 3vw, 32px)}
+.case .pic{overflow:hidden;aspect-ratio:16/10;background:var(--bg-2)}
 .case img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
 .case:hover img{transform:scale(1.03)}
-.case .txt{padding:clamp(20px, 3vw, 40px);display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
-.case h2{font-size:clamp(26px, 3vw, 44px)}
-.case .txt p{color:var(--muted)}
+.case .txt{display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
+.case h2{font-size:clamp(26px, 3vw, 44px);transition:color .2s}
+.case .txt p{color:var(--muted);max-width:36ch}
 
-/* card text fills with white from wherever the mouse comes in (site.js adds the copy that fills) */
-.tile .txt,.case .txt{position:relative}
-.tile .txt.fill,.case .txt.fill{position:absolute;inset:0;background:var(--blue);color:#fff;pointer-events:none;clip-path:circle(0px at var(--fx, 50%) var(--fy, 0px));transition:clip-path .35s cubic-bezier(.4,0,.2,1)}
-.tile .txt.fill p,.case .txt.fill p{color:rgba(255,255,255,.84)}
-.tile:hover .txt.fill,.tile:focus-visible .txt.fill,.case:hover .txt.fill,.case:focus-visible .txt.fill{clip-path:circle(150% at var(--fx, 50%) var(--fy, 0px));transition-duration:.55s;transition-timing-function:cubic-bezier(.16,1,.3,1)}
+/* cards: the title turns blue on hover */
+.tile:hover h2,.tile:focus-visible h2,.case:hover h2,.case:focus-visible h2{color:var(--blue)}
 
 /* how it works */
 .steps{display:grid;grid-template-columns:repeat(3, 1fr);gap:clamp(12px, 2vw, 24px);margin-top:40px;list-style:none}
@@ -238,7 +235,7 @@ footer ::selection{background:#fff;color:var(--blue)}
   .about .wrap{grid-template-columns:1fr}
   .about .txt{grid-column:1}
   .about .pics{grid-template-columns:1fr 1fr}
-  .case{grid-template-columns:1fr}
+  .case{grid-template-columns:1fr;gap:16px}
   .p-top.portrait{grid-template-columns:1fr}
   .p-top.portrait .hero-img{max-height:none}
   .steps{grid-template-columns:1fr}

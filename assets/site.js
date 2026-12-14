@@ -112,18 +112,3 @@ if (diver && !calm) {
   render(cur, true);                                           // opened part way down: no splash to replay
 }
 
-// Cards: the text fills with white from wherever the mouse comes in, and drains to where it leaves.
-for (const txt of document.querySelectorAll('.tile .txt, .case .txt')) {
-  const fill = txt.cloneNode(true);
-  fill.classList.add('fill');
-  fill.setAttribute('aria-hidden', 'true');
-  txt.append(fill);
-  const at = (e) => {
-    const r = txt.getBoundingClientRect();
-    fill.style.setProperty('--fx', Math.min(Math.max(e.clientX - r.left, 0), r.width) + 'px');
-    fill.style.setProperty('--fy', Math.min(Math.max(e.clientY - r.top, 0), r.height) + 'px');
-  };
-  const card = txt.closest('a');
-  card.addEventListener('pointerenter', at);
-  card.addEventListener('pointerleave', at);
-}
