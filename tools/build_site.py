@@ -234,7 +234,7 @@ def page(title, desc, body, up, nav="", path="", og="home", extra_head="", home=
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(desc)}">
-<meta name="theme-color" content="#1f3cff">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="{SITE}{path}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{SITE}{path}">
@@ -453,7 +453,7 @@ def redirect(to, anchors=None):
 <meta name="robots" content="noindex">
 {script}<meta http-equiv="refresh" content="0; url={to}"><link rel="canonical" href="{canon}">
 <link rel="icon" href="{ICON}">
-<style>html{{background:#1f3cff;color:#fff;font:18px system-ui;padding:24px}}a{{color:#fff}}</style>
+<style>html{{background:#fff;color:#0b0c10;font:18px system-ui;padding:24px}}a{{color:#1f3cff}}</style>
 </head><body><a href="{to}">This page has moved.</a></body></html>
 """
 
