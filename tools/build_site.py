@@ -38,8 +38,8 @@ LEDE = "Renewable energy engineering at Exeter, then materials science at UCL. I
 ABOUT_LEAD = ("I grew up between Windsor, Cornwall and London, surfing, climbing, studying and getting outside "
               "whenever I could, and now I'm in Hakuba for a ski season. Trying a bit of everything and getting stuck in "
               "sums me up pretty well.")
-ABOUT = ["I taught myself bike repair well enough to run a small business, then picked up a camera, and these days "
-         "it's websites I'm into, with a few more projects on the go.",
+ABOUT = ["I taught myself bike repair well enough to run a small business, then picked up a camera. These days "
+         "websites are one of my main things, and I'm building them for directors of photography and camera operators.",
          "On the more serious side, I studied renewable energy engineering at Exeter and materials science at UCL, and "
          "this autumn I was at Curtin University in Perth working on carbon capture. Long term, I want to work where "
          "materials and clean energy meet."]
