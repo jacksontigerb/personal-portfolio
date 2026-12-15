@@ -129,33 +129,6 @@ if (rv.length) {
   }
 }
 
-// Home work list: the row's picture follows the pointer, easing behind it.
-const peek = document.querySelector('.peek');
-if (peek && matchMedia('(hover: hover) and (min-width: 801px)').matches) {
-  const img = peek.querySelector('img');
-  let x = 0, y = 0, px = 0, py = 0, raf = 0;
-  const step = () => {
-    px += (x - px) * (calm ? 1 : 0.16);
-    py += (y - py) * (calm ? 1 : 0.16);
-    peek.style.translate = `${px - peek.offsetWidth / 2}px ${py - peek.offsetHeight / 2}px`;
-    raf = Math.abs(x - px) + Math.abs(y - py) > 0.5 ? requestAnimationFrame(step) : 0;
-  };
-  document.querySelectorAll('.row').forEach((row) => {
-    row.addEventListener('mouseenter', (e) => {
-      const r = row.dataset.img;
-      if (!img.src.endsWith(r)) img.src = r;
-      img.style.objectPosition = row.style.getPropertyValue('--op');
-      if (!peek.classList.contains('on')) { px = x = e.clientX; py = y = e.clientY; }
-      peek.classList.add('on');
-    });
-    row.addEventListener('mouseleave', () => peek.classList.remove('on'));
-  });
-  addEventListener('mousemove', (e) => {
-    x = e.clientX; y = e.clientY;
-    if (!raf) raf = requestAnimationFrame(step);
-  }, { passive: true });
-}
-
 // The local time where he is, in the footer.
 const clock = document.querySelector('.clock time');
 if (clock) {

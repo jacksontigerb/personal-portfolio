@@ -74,14 +74,17 @@ HID = ' aria-hidden="true"'
 # Where he is, for the clock in the footer. Change it when he moves.
 PLACE, ZONE = "Hakuba", "Asia/Tokyo"
 
-# The home page's work list: title, kind, link, picture, and the picture's crop.
-SELECTED = [
-    ("nzgreen.tv", "Website", "websites/nzgreen/", "nzgreen-heli", "30% center"),
-    ("Finley Dennison", "Website", "websites/finley/", "finley", "60% center"),
-    ("PFAS free coating", "Research", "work/pfas-coating/", "pfas", "center"),
-    ("Carbon capture", "Research", "research/curtin/", "curtin-grind", "center"),
-    ("£50 hydroturbine", "Engineering", "engineering/hydro/", "hydro", "center 40%"),
-    ("Solar boat", "Engineering", "engineering/solar/", "solar", "center"),
+# The home page: each section's heading beside three of its projects (link, title, picture, crop).
+GROUPS = [
+    ("Websites", "websites/", [("websites/nzgreen/", "nzgreen.tv", "nzgreen-heli", "30% center"),
+                               ("websites/finley/", "Finley Dennison", "finley", "60% center"),
+                               ("websites/dwr/", "Fluorine free DWR", "dwr", "center")]),
+    ("Research", "research/", [("work/pfas-coating/", "PFAS free coating", "pfas", "center"),
+                               ("research/curtin/", "Carbon capture", "curtin-grind", "center"),
+                               ("research/redox/", "Flow batteries", "redox", "center")]),
+    ("Engineering", "engineering/", [("engineering/hydro/", "£50 hydroturbine", "hydro", "center 40%"),
+                                     ("engineering/solar/", "Solar boat", "solar", "center"),
+                                     ("engineering/bikes/", "Brocklebikes", "bikes", "center")]),
 ]
 
 RESEARCH = [
@@ -359,11 +362,17 @@ def home():
         "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University College London"},
                      {"@type": "CollegeOrUniversity", "name": "University of Exeter"}],
         "sameAs": [LINKEDIN]}, ensure_ascii=False)
+    def card(h, t, im, op):
+        bg = next((x.get("bg") for x in RESEARCH if x["img"] == im and x.get("bg")), None)
+        style = f"object-fit:contain;background:{bg}" if bg else f"object-position:{op}"
+        return (f'<a class="card rv" href="{h}"><div class="pic">'
+                f'{pic(im, "", up, cover(im, 4 / 3, (1000, 24), (560, 45), (0, 90)), style=style)}</div>'
+                f'<h3>{t}</h3></a>')
     work = "".join(f"""
-    <li><a class="row rv" href="{h}" data-img="{up}assets/img/{im}-800.webp" style="--op:{op}">
-      <span class="thumb">{pic(im, '', up, '120px', style=f'object-position:{op}')}</span>
-      <span class="t wide">{t}</span><span class="k">{k}</span><span class="arrow" aria-hidden="true">→</span></a></li>"""
-        for t, k, h, im, op in SELECTED)
+  <div class="group">
+    <div class="g-head"><h2 class="wide">{name}</h2><a class="more" href="{href}">See all <span class="arrow" aria-hidden="true">→</span></a></div>
+    <div class="cards">{"".join(card(*c) for c in cards)}</div>
+  </div>""" for name, href, cards in GROUPS)
     strip = lambda hidden: "".join(
         f'<figure{HID if hidden else ""}>'
         f'{pic(n, "" if hidden else a, up, "(max-width: 800px) 60vw, 30vw", style=f"object-position:{op}")}</figure>'
@@ -393,12 +402,8 @@ def home():
     {splash}
   </div>
 </section>
-<section class="work" aria-labelledby="work-h"><div class="wrap">
-  <div class="work-head"><h2 class="wide" id="work-h">Selected work</h2>
-    <p class="all"><a href="websites/">Websites</a> <a href="research/">Research</a> <a href="engineering/">Engineering</a></p></div>
-  <ul class="list">{work}
-  </ul>
-</div><div class="peek" aria-hidden="true"><img alt=""></div></section>
+<section class="work"><div class="wrap">{work}
+</div></section>
 
 <section class="about" id="about"><div class="wrap">
   <h2 class="wide">About</h2>
@@ -415,17 +420,11 @@ def home():
 
 def websites():
     up = "../"
-    cases = ""
-    for p in WEBSITES:
-        img = pic(p['img'], '', up, '(max-width: 800px) 100vw, 60vw', vt=f"vt-{p['slug']}")
-        cases += f"""<a class="case rv" href="{p['slug']}/">
-  <div class="pic">{img}</div>
-  <div class="txt"><h2 class="wide">{p['title']}</h2><p>{p['line']}</p></div>
-</a>"""
+    cases = "".join(tile(p, up, i, len(WEBSITES)) for i, p in enumerate(WEBSITES))
     html = f"""<div class="wrap">
   <div class="p-head"><h1 class="wide" style="--fit:{fit('Websites')}">Websites</h1>
     <p class="lede">Hand built sites for filmmakers, photographers and research. Designed around the work, quick on any screen.</p></div>
-  <div class="cases">{cases}</div>
+  <div class="tiles">{cases}</div>
 </div>
 <section class="together"><div class="wrap">
   <h2 class="wide">Working together</h2>
