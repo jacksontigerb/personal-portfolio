@@ -116,14 +116,19 @@ a:hover .arrow{transform:translateX(5px)}
 .group:first-child{border-top:0;padding-top:0}
 .g-head{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:16px}
 .g-head h2{font-size:clamp(26px, 2.6vw, 40px)}
-.more{text-decoration:none;font-size:15px;color:var(--muted);padding:6px 0;transition:color .2s}
-.more:hover{color:var(--blue)}
+.btn.more{min-height:42px;padding:0 18px;font-size:14px;font-weight:500;border-color:var(--line);color:var(--text)}
+.btn.more:hover{background:var(--text);border-color:var(--text);color:#fff}
 .cards{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:clamp(12px, 1.6vw, 20px)}
 .card{display:block;text-decoration:none}
 .card .pic{aspect-ratio:4/3;overflow:hidden;background:var(--bg-2)}
 .card img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
 .card:hover img{transform:scale(1.04)}
-.card h3{font-size:16px;font-weight:500;margin-top:12px;transition:color .2s}
+.card h3{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px;font-weight:500;margin-top:12px;padding-bottom:10px;border-bottom:1px solid var(--line);transition:color .2s,border-color .3s}
+.card h3 .arrow,.tile h2 .arrow{color:var(--blue);font-weight:400;font-stretch:100%}
+.card:hover h3{border-color:var(--blue)}
+.card .pic{position:relative}
+.card .pic::after{content:"View";position:absolute;right:12px;bottom:12px;padding:7px 14px;border-radius:999px;background:#fff;color:var(--text);font-size:13px;font-weight:500;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .4s var(--ease)}
+.card:hover .pic::after,.card:focus-visible .pic::after{opacity:1;transform:none}
 .card:hover h3{color:var(--blue)}
 @media (max-width:800px){
   .group{grid-template-columns:1fr}
@@ -149,6 +154,31 @@ a:hover .arrow{transform:translateX(5px)}
 .track img{width:100%;height:100%;object-fit:cover;filter:saturate(.92);transition:filter .5s}
 .track figure:hover img{filter:none}
 @keyframes drift{to{transform:translateX(calc(-50% - clamp(5px, .6vw, 8px)))}}
+
+/* hero, "quiet": the same photo and backflip, the name in one calm block in the sky, right aligned */
+.hero-quiet .trees{display:none}
+.calm{position:absolute;z-index:2;right:3cqw;top:9cqw;text-align:right;color:#fff;animation:fade 1s cubic-bezier(.16,1,.3,1) both}
+.calm h1{font-size:min(6.2cqw, 112px);line-height:.95;text-shadow:0 0 .5em rgba(8,10,16,.18)}
+.calm p{margin-top:1.1em;font-size:clamp(16px, 1.4cqw, 22px);color:rgba(255,255,255,.9)}
+@media (max-aspect-ratio:5/4){
+  /* the photo is wider than the window here, so place the name against the window, not the photo */
+  .calm{right:auto;left:calc(var(--pad) - (100vw - var(--sw)) * var(--px));top:calc(88px - (var(--h) - var(--sh)) * var(--py));text-align:left;width:calc(100vw - 2 * var(--pad))}
+  .calm h1{font-size:clamp(36px, 10.5vw, 72px)}
+}
+
+/* hero, "split": white, the name and a line on the left, the photo on the right */
+.split{padding:clamp(40px, 6vw, 88px) 0 clamp(24px, 4vw, 48px)}
+.split .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px, 5vw, 80px);align-items:center}
+.s-txt h1{font-size:clamp(44px, 6.4vw, 104px);line-height:.92;animation:fade 1s cubic-bezier(.16,1,.3,1) both}
+.s-txt p{margin-top:28px;font-size:clamp(18px, 1.5vw, 21px);color:var(--muted);max-width:40ch;animation:fade 1s .1s cubic-bezier(.16,1,.3,1) both}
+.s-txt .btns{animation:fade 1s .2s cubic-bezier(.16,1,.3,1) both}
+.s-pic{aspect-ratio:4/5;overflow:hidden;background:var(--bg-2)}
+.s-pic img{width:100%;height:100%;object-fit:cover;object-position:28% center;animation:settle 1.6s var(--ease) both}
+@keyframes settle{from{transform:scale(1.06)}to{transform:none}}
+@media (max-width:800px){
+  .split .wrap{grid-template-columns:1fr}
+  .s-pic{aspect-ratio:4/3;order:-1}
+}
 
 /* things come in as they reach the screen (site.js); without script they are simply there */
 .js .rv{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1s var(--ease)}

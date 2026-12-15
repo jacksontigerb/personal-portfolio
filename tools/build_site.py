@@ -71,6 +71,11 @@ ALTS = {
 
 HID = ' aria-hidden="true"'
 
+# The home page's opening. "leap": the name set into the film photo, big and in three cuts. "quiet": the same
+# photo and backflip, the name in one calm block. "split": white, name and intro on the left, the photo on the right.
+HERO = "leap"
+INTRO = "Materials engineer and web designer."
+
 # Where he is, for the clock in the footer. Change it when he moves.
 PLACE, ZONE = "Hakuba", "Asia/Tokyo"
 
@@ -260,7 +265,7 @@ def footer_html():
 </div></footer>"""
 
 
-def page(title, desc, body, up, nav="", path="", og="home", extra_head="", home=False):
+def page(title, desc, body, up, nav="", path="", og="home", extra_head="", home=False, over=None):
     return f"""<!doctype html>
 <html lang="en-GB">
 <head>
@@ -284,8 +289,8 @@ def page(title, desc, body, up, nav="", path="", og="home", extra_head="", home=
 <script>(function(d){{var r=d.documentElement;r.classList.add('fl','js');var go=function(){{r.classList.remove('fl')}};setTimeout(go,1500);if(d.fonts&&d.fonts.load){{d.fonts.load("900 125% 1em Archivo").then(go,go)}}else{{go()}}}})(document);</script>
 <script src="{up}assets/site.js" defer></script>{extra_head}
 </head>
-<body{' class="home"' if home else ""}>
-{nav_html(up, nav, over=home)}
+<body{' class="home hero-' + HERO + '"' if home else ""}>
+{nav_html(up, nav, over=home if over is None else over)}
 <main id="main">
 {body}
 </main>
@@ -305,7 +310,7 @@ def tile(p, up, i=0, n=1):
     img = pic(p['img'], '', up, sizes, vt=f"vt-{p['slug']}" if own else "", style=contain(p))
     return f"""<a class="tile rv" href="{p.get('href') or p['slug'] + '/'}">
   <div class="pic">{img}</div>
-  <div class="txt"><h2 class="wide">{p['title']}</h2><p>{p['line']}</p></div>
+  <div class="txt"><h2 class="wide">{p['title']} <span class="arrow" aria-hidden="true">→</span></h2><p>{p['line']}</p></div>
 </a>"""
 
 
@@ -354,7 +359,9 @@ def project_page(p, section, items, label):
 
 # ---------------------------------------------------------------- pages
 
-def home():
+def home(hero=None):
+    global HERO
+    HERO = hero or HERO
     up = ""
     person = json.dumps({
         "@context": "https://schema.org", "@type": "Person", "name": "Jackson Brocklebank",
@@ -367,10 +374,10 @@ def home():
         style = f"object-fit:contain;background:{bg}" if bg else f"object-position:{op}"
         return (f'<a class="card rv" href="{h}"><div class="pic">'
                 f'{pic(im, "", up, cover(im, 4 / 3, (1000, 24), (560, 45), (0, 90)), style=style)}</div>'
-                f'<h3>{t}</h3></a>')
+                f'<h3>{t} <span class="arrow" aria-hidden="true">→</span></h3></a>')
     work = "".join(f"""
   <div class="group">
-    <div class="g-head"><h2 class="wide">{name}</h2><a class="more" href="{href}">See all <span class="arrow" aria-hidden="true">→</span></a></div>
+    <div class="g-head"><h2 class="wide">{name}</h2><a class="btn more" href="{href}">All {name.lower()} <span class="arrow" aria-hidden="true">→</span></a></div>
     <div class="cards">{"".join(card(*c) for c in cards)}</div>
   </div>""" for name, href, cards in GROUPS)
     strip = lambda hidden: "".join(
@@ -391,18 +398,30 @@ def home():
     splash = (f'<div class="splash" aria-hidden="true" data-frames="{S["frames"]}" data-cols="{S["cols"]}" '
               f'data-rows="{S["rows"]}" data-t="{nums(S["t"])}" '
               f'style="--bx:{S["bx"] * S["w"]:.3f}%;top:{top:.3f}%;width:{S["w"]}%;aspect-ratio:{S["aspect"]}"></div>')
-    html = f"""<section class="leap" aria-labelledby="name">
+    name = ('<h1 class="name" id="name"><span class="n1">Jackson</span> <span class="n2">Tiger</span> <span class="n3">Brocklebank</span></h1>'
+            if HERO == "leap" else
+            f'<div class="calm" id="name"><h1 class="wide">Jackson Tiger<br>Brocklebank</h1><p>{INTRO}</p></div>')
+    leap = f"""<section class="leap" aria-labelledby="name">
   <div class="stage">
     <img class="bg" src="assets/img/dolomites-bg.webp" width="1600" height="1080" alt="A backflip off a rock into an alpine lake in the Dolomites, with friends watching from the top" fetchpriority="high">
     <i class="scrim"></i>
-    <h1 class="name" id="name"><span class="n1">Jackson</span> <span class="n2">Tiger</span> <span class="n3">Brocklebank</span></h1>
+    {name}
     <i class="trees"></i>
     <img class="me" src="assets/img/dolomites-me.webp" width="188" height="136" alt="" fetchpriority="high" style="left:26.875%;top:35.556%;width:11.75%">
     {diver}
     {splash}
   </div>
-</section>
-<section class="work"><div class="wrap">{work}
+</section>"""
+    split = f"""<section class="split"><div class="wrap">
+  <div class="s-txt">
+    <h1 class="wide">Jackson Tiger<br>Brocklebank</h1>
+    <p>{INTRO} Renewable energy at Exeter, materials science at UCL.</p>
+    <div class="btns"><a class="btn solid" href="#work">See the work <span class="arrow" aria-hidden="true">→</span></a><a class="btn" href="#contact">Get in touch</a></div>
+  </div>
+  <figure class="s-pic">{pic("dolomites", "A backflip off a rock into an alpine lake in the Dolomites, with friends watching from the top", up, "(max-width: 800px) 100vw, 55vw", eager=True)}</figure>
+</div></section>"""
+    html = (split if HERO == "split" else leap) + f"""
+<section class="work" id="work"><div class="wrap">{work}
 </div></section>
 
 <section class="about" id="about"><div class="wrap">
@@ -415,7 +434,7 @@ def home():
             f'\n<script type="application/ld+json">{person}</script>')
     return page("Jackson Brocklebank",
                 "Materials engineer and web designer. PFAS free coatings, carbon capture, flow batteries and websites.",
-                html, up, extra_head=head, home=True)
+                html, up, extra_head=head if HERO != "split" else "", home=True, over=HERO != "split")
 
 
 def websites():
