@@ -63,7 +63,26 @@ ALTS = {
     "dwr": "The fluorine free DWR site's homepage",
     "dwr-results": "The results page, with charts for every coating",
     "dwr-phone": "The fluorine free DWR site on a phone",
+    "finley": "Finley Dennison's homepage, a razorbill in the rain behind his signature",
+    "finley-stories": "The stories index on Finley's site",
+    "finley-viewer": "A puffin open in the full screen photo viewer",
+    "finley-phone": "Finley's site on a phone",
 }
+
+HID = ' aria-hidden="true"'
+
+# Where he is, for the clock in the footer. Change it when he moves.
+PLACE, ZONE = "Hakuba", "Asia/Tokyo"
+
+# The home page's work list: title, kind, link, picture, and the picture's crop.
+SELECTED = [
+    ("nzgreen.tv", "Website", "websites/nzgreen/", "nzgreen-heli", "30% center"),
+    ("Finley Dennison", "Website", "websites/finley/", "finley", "60% center"),
+    ("PFAS free coating", "Research", "work/pfas-coating/", "pfas", "center"),
+    ("Carbon capture", "Research", "research/curtin/", "curtin-grind", "center"),
+    ("£50 hydroturbine", "Engineering", "engineering/hydro/", "hydro", "center 40%"),
+    ("Solar boat", "Engineering", "engineering/solar/", "solar", "center"),
+]
 
 RESEARCH = [
     dict(slug="pfas", href="../work/pfas-coating/", title="PFAS free coating", img="pfas",
@@ -112,6 +131,13 @@ WEBSITES = [
                 ("Built", "Custom WordPress theme")],
          body=["His showreel opens the site, full screen. The photography follows his own album, and live clocks show the time in six cities."],
          gallery=["nzgreen-photo", "nzgreen-phone"]),
+    dict(slug="finley", title="Finley Dennison", img="finley",
+         line="A concept site for a wildlife photographer, built around his stories.",
+         lede="A concept site for Finley Dennison, a wildlife photographer. His work grouped into stories, each opening on one full screen photograph.",
+         facts=[("Client", "Finley Dennison, wildlife photographer"), ("Status", "Concept, December 2026"),
+                ("Built", "Hand coded")],
+         body=["Every gallery row fits edge to edge on any screen, and any photo opens full screen."],
+         gallery=["finley-stories", "finley-viewer", "finley-phone"]),
     dict(slug="dwr", title="Fluorine free DWR", img="dwr",
          url="https://jacksontigerb.github.io/fluorine-free-DWR/",
          line="The site for my MSc research, with interactive results.",
@@ -218,10 +244,15 @@ def nav_html(up, nav="", over=False):
 
 def footer_html():
     return f"""<footer id="contact" class="band"><div class="wrap">
-  <p class="wide big"><a href="mailto:{EMAIL}">Get in touch <span class="accent arrow" aria-hidden="true">→</span></a></p>
+  <div class="cta">
+    <p class="wide big"><a href="mailto:{EMAIL}">Get in touch</a></p>
+    <a class="round" href="mailto:{EMAIL}" aria-label="Email me"><span class="arrow" aria-hidden="true">→</span></a>
+  </div>
   <div class="links">
     <a href="mailto:{EMAIL}">{EMAIL}</a>
     <a href="{LINKEDIN}" rel="me">LinkedIn</a>
+    <span class="clock" data-zone="{ZONE}">{PLACE} <time></time></span>
+    <span class="copy">© 2026 Jackson Brocklebank</span>
   </div>
 </div></footer>"""
 
@@ -247,7 +278,7 @@ def page(title, desc, body, up, nav="", path="", og="home", extra_head="", home=
 <link rel="icon" href="{ICON}">
 <link rel="preload" href="{up}assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}assets/site.css">
-<script>(function(d){{var r=d.documentElement;r.classList.add('fl');var go=function(){{r.classList.remove('fl')}};setTimeout(go,1500);if(d.fonts&&d.fonts.load){{d.fonts.load("900 125% 1em Archivo").then(go,go)}}else{{go()}}}})(document);</script>
+<script>(function(d){{var r=d.documentElement;r.classList.add('fl','js');var go=function(){{r.classList.remove('fl')}};setTimeout(go,1500);if(d.fonts&&d.fonts.load){{d.fonts.load("900 125% 1em Archivo").then(go,go)}}else{{go()}}}})(document);</script>
 <script src="{up}assets/site.js" defer></script>{extra_head}
 </head>
 <body{' class="home"' if home else ""}>
@@ -269,7 +300,7 @@ def tile(p, up, i=0, n=1):
              if p.get("bg") else
              cover(p['img'], 4 / 3, (1000, 66 if wide3 else 33), (560, 100 if wide2 else 50), (0, 100)))
     img = pic(p['img'], '', up, sizes, vt=f"vt-{p['slug']}" if own else "", style=contain(p))
-    return f"""<a class="tile" href="{p.get('href') or p['slug'] + '/'}">
+    return f"""<a class="tile rv" href="{p.get('href') or p['slug'] + '/'}">
   <div class="pic">{img}</div>
   <div class="txt"><h2 class="wide">{p['title']}</h2><p>{p['line']}</p></div>
 </a>"""
@@ -328,16 +359,16 @@ def home():
         "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University College London"},
                      {"@type": "CollegeOrUniversity", "name": "University of Exeter"}],
         "sameAs": [LINKEDIN]}, ensure_ascii=False)
-    door = lambda n, **k: pic(n, "", up, cover(n, 5 / 4, (801, 31), (0, 90)), **k)
-    doors = [("Websites", "Sites for filmmakers and research.", "websites/",
-              door("nzgreen-heli", style="object-position:30% center")),
-             ("Research", "Coatings, carbon capture, flow batteries.", "research/", door("pfas")),
-             ("Engineering", "Hydroturbine, solar boat, robot, bikes.", "engineering/",
-              door("hydro", style="object-position:center 40%"))]
-    doors = "".join(f"""
-  <a class="door" href="{h}"><div class="ph">{im}</div>
-    <h2 class="wide">{n} <span class="arrow" aria-hidden="true">→</span></h2><p>{d}</p></a>""" for n, d, h, im in doors)
-    pics = "".join(pic(n, a, up, cover(n, 1, (801, 31), (0, 45)), style=f"object-position:{op}") for n, a, op in ABOUT_PICS)
+    work = "".join(f"""
+    <li><a class="row rv" href="{h}" data-img="{up}assets/img/{im}-800.webp" style="--op:{op}">
+      <span class="thumb">{pic(im, '', up, '120px', style=f'object-position:{op}')}</span>
+      <span class="t wide">{t}</span><span class="k">{k}</span><span class="arrow" aria-hidden="true">→</span></a></li>"""
+        for t, k, h, im, op in SELECTED)
+    strip = lambda hidden: "".join(
+        f'<figure{HID if hidden else ""}>'
+        f'{pic(n, "" if hidden else a, up, "(max-width: 800px) 60vw, 30vw", style=f"object-position:{op}")}</figure>'
+        for n, a, op in ABOUT_PICS)
+    pics = f'<div class="track">{strip(False)}{strip(True)}</div>'
     about = f'<p class="lead">{ABOUT_LEAD}</p>' + "".join(f"<p>{t}</p>" for t in ABOUT)
     F, S = FLIP, SPLASH
     nums = lambda xs: ",".join(f"{x:g}" for x in xs)
@@ -362,16 +393,18 @@ def home():
     {splash}
   </div>
 </section>
-<section class="paths"><div class="wrap">
-  <div class="doors">{doors}
-  </div>
-</div></section>
+<section class="work" aria-labelledby="work-h"><div class="wrap">
+  <div class="work-head"><h2 class="wide" id="work-h">Selected work</h2>
+    <p class="all"><a href="websites/">Websites</a> <a href="research/">Research</a> <a href="engineering/">Engineering</a></p></div>
+  <ul class="list">{work}
+  </ul>
+</div><div class="peek" aria-hidden="true"><img alt=""></div></section>
 
 <section class="about" id="about"><div class="wrap">
   <h2 class="wide">About</h2>
-  <div class="txt">{about}</div>
-  <div class="pics">{pics}</div>
-</div></section>"""
+  <div class="txt rv">{about}</div>
+</div>
+<div class="strip">{pics}</div></section>"""
     head = (f'\n<link rel="preload" href="assets/img/flip-sheet.webp" as="image" fetchpriority="low">'
             f'\n<link rel="preload" href="assets/img/splash-sheet.webp" as="image" fetchpriority="low">'
             f'\n<script type="application/ld+json">{person}</script>')
@@ -385,24 +418,19 @@ def websites():
     cases = ""
     for p in WEBSITES:
         img = pic(p['img'], '', up, '(max-width: 800px) 100vw, 60vw', vt=f"vt-{p['slug']}")
-        cases += f"""<a class="case" href="{p['slug']}/">
+        cases += f"""<a class="case rv" href="{p['slug']}/">
   <div class="pic">{img}</div>
   <div class="txt"><h2 class="wide">{p['title']}</h2><p>{p['line']}</p></div>
 </a>"""
     html = f"""<div class="wrap">
   <div class="p-head"><h1 class="wide" style="--fit:{fit('Websites')}">Websites</h1>
-    <p class="lede">Fast hand built websites made by me.</p>
-    <ul class="sells"><li>Fully customisable</li><li>Affordable</li><li>Quick turnaround</li><li>Works on any screen</li></ul></div>
+    <p class="lede">Hand built sites for filmmakers, photographers and research. Designed around the work, quick on any screen.</p></div>
   <div class="cases">{cases}</div>
 </div>
-<section><div class="wrap">
-  <h2 class="wide">How it works</h2>
-  <ol class="steps">
-    <li><h3 class="wide">Chat</h3><p>What the site is for and who it's for.</p></li>
-    <li><h3 class="wide">Draft</h3><p>A full design to react to.</p></li>
-    <li><h3 class="wide">Launch</h3><p>Built, tested and live.</p></li>
-  </ol>
-  <div class="btns"><a class="btn solid" href="mailto:{EMAIL}?subject=Website">Email me about a site <span class="arrow" aria-hidden="true">→</span></a></div>
+<section class="together"><div class="wrap">
+  <h2 class="wide">Working together</h2>
+  <div class="rv"><p>Tell me what the site is for and who it's for. You get a full design to react to, then I build it, test it on every screen and put it live.</p>
+  <div class="btns"><a class="btn solid" href="mailto:{EMAIL}?subject=Website">Email me about a site <span class="arrow" aria-hidden="true">→</span></a></div></div>
 </div></section>"""
     return page("Websites | Jackson Brocklebank", "Websites built by Jackson Brocklebank.", html, up,
                 nav="web", path="websites/")

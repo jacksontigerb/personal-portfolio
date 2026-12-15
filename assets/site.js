@@ -112,3 +112,66 @@ if (diver && !calm) {
   render(cur, true);                                           // opened part way down: no splash to replay
 }
 
+
+// Cards, rows and text rise in as they reach the screen.
+const rv = document.querySelectorAll('.rv');
+if (rv.length) {
+  if (calm || !('IntersectionObserver' in window)) rv.forEach((el) => el.classList.add('in'));
+  else {
+    const io = new IntersectionObserver((list) => list.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const sibs = [...e.target.parentElement.children];
+      e.target.style.transitionDelay = (Math.max(0, sibs.indexOf(e.target)) % 3) * 80 + 'ms';
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }), { rootMargin: '0px 0px -6% 0px' });
+    rv.forEach((el) => io.observe(el));
+  }
+}
+
+// Home work list: the row's picture follows the pointer, easing behind it.
+const peek = document.querySelector('.peek');
+if (peek && matchMedia('(hover: hover) and (min-width: 801px)').matches) {
+  const img = peek.querySelector('img');
+  let x = 0, y = 0, px = 0, py = 0, raf = 0;
+  const step = () => {
+    px += (x - px) * (calm ? 1 : 0.16);
+    py += (y - py) * (calm ? 1 : 0.16);
+    peek.style.translate = `${px - peek.offsetWidth / 2}px ${py - peek.offsetHeight / 2}px`;
+    raf = Math.abs(x - px) + Math.abs(y - py) > 0.5 ? requestAnimationFrame(step) : 0;
+  };
+  document.querySelectorAll('.row').forEach((row) => {
+    row.addEventListener('mouseenter', (e) => {
+      const r = row.dataset.img;
+      if (!img.src.endsWith(r)) img.src = r;
+      img.style.objectPosition = row.style.getPropertyValue('--op');
+      if (!peek.classList.contains('on')) { px = x = e.clientX; py = y = e.clientY; }
+      peek.classList.add('on');
+    });
+    row.addEventListener('mouseleave', () => peek.classList.remove('on'));
+  });
+  addEventListener('mousemove', (e) => {
+    x = e.clientX; y = e.clientY;
+    if (!raf) raf = requestAnimationFrame(step);
+  }, { passive: true });
+}
+
+// The local time where he is, in the footer.
+const clock = document.querySelector('.clock time');
+if (clock) {
+  const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: clock.parentElement.dataset.zone });
+  const tick = () => { clock.textContent = fmt.format(new Date()); };
+  tick();
+  setInterval(tick, 15000);
+}
+
+// The round button leans towards the pointer.
+const round = document.querySelector('.round');
+if (round && !calm && matchMedia('(hover: hover)').matches) {
+  round.addEventListener('mousemove', (e) => {
+    const r = round.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    round.style.transform = `translate(${dx * 0.25}px, ${dy * 0.25}px)`;
+  });
+  round.addEventListener('mouseleave', () => { round.style.transform = ''; });
+}
