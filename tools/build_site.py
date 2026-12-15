@@ -73,7 +73,7 @@ HID = ' aria-hidden="true"'
 
 # The home page's opening. "leap": the name set into the film photo, big and in three cuts. "quiet": the same
 # photo and backflip, the name in one calm block. "split": white, name and intro on the left, the photo on the right.
-HERO = "leap"
+HERO = "quiet"
 INTRO = "Materials engineer and web designer."
 
 # Where he is, for the clock in the footer. Change it when he moves.
