@@ -64,7 +64,15 @@ a:hover .arrow{transform:translateX(5px)}
 /* home: the leap. The film photo fills the first screen and runs on below it, so the lake he lands in is
    on the page. Its own 1600 x 1080 frame is kept as the stage, so the name, the cutout of the jump and the
    splash stay on the same spot of the picture at every size. */
-.nav.over{position:absolute;left:0;right:0;top:0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.nav.over{position:absolute;left:0;right:0;top:0;background:none;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* with script, it stays at the top: hidden while the photo scrolls under it, back as the white bar once past it */
+.js .nav.over{position:fixed;transition:transform .5s var(--ease),background-color .3s,border-color .3s}
+.js .nav.over.away{transform:translateY(-100%)}
+.js .nav.over.solid{background:rgba(255,255,255,.88);border-bottom-color:var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.js .nav.over.solid .brand{color:var(--text)}
+.js .nav.over.solid ul a{color:var(--muted)}
+.js .nav.over.solid ul a:hover{color:var(--text)}
+.js .nav.over.solid ul a::after{background:var(--blue)}
 .nav.over .wrap{max-width:none;padding:0 3vw}
 .nav.over .brand,.nav.over ul a{color:#fff}
 .leap{--h:max(100svh, 480px, 67.5vw);position:relative;height:var(--h);overflow:hidden;padding:0;background:#c9c8d0}
@@ -97,7 +105,7 @@ a:hover .arrow{transform:translateX(5px)}
 /* him, cut out of the film where he is (430, 384 in the photo's pixels), in front of the name */
 .stage .me{z-index:4;inset:auto;height:auto}
 /* until the font is in (a script in the head adds .fl, at most 1.5 s), the name waits so nothing changes size mid entrance */
-.fl .leap .name span{animation-play-state:paused}
+.fl .leap .name span,.fl .calm{animation-play-state:paused}
 @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 /* the diver: the rest of the flip, from the video, one frame per step of the scroll, in front of the name.
@@ -130,9 +138,12 @@ a:hover .arrow{transform:translateX(5px)}
 .card .pic::after{content:"View";position:absolute;right:12px;bottom:12px;padding:7px 14px;border-radius:999px;background:#fff;color:var(--text);font-size:13px;font-weight:500;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .4s var(--ease)}
 .card:hover .pic::after,.card:focus-visible .pic::after{opacity:1;transform:none}
 .card:hover h3{color:var(--blue)}
-@media (max-width:800px){
+/* narrower screens: the heading and its button sit above the cards, which get the full width */
+@media (max-width:1000px){
   .group{grid-template-columns:1fr}
-  .g-head{flex-direction:row;align-items:baseline}
+  .g-head{flex-direction:row;align-items:center}
+}
+@media (max-width:800px){
   .cards{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:calc(var(--pad) * -1);padding-right:var(--pad)}
   .card{scroll-snap-align:start}
 }
@@ -199,19 +210,8 @@ a:hover .arrow{transform:translateX(5px)}
 .tile h2{font-size:clamp(20px, 2cqi, 26px);line-height:1.05;transition:color .2s}
 .tile p{color:var(--muted);margin-top:8px;font-size:16px;line-height:1.45;max-width:46ch}
 
-/* website case cards */
-.cases{display:grid;gap:clamp(16px, 3vw, 32px);margin-top:clamp(32px, 5vw, 56px)}
-.case{display:grid;grid-template-columns:1.7fr 1fr;gap:clamp(20px, 3vw, 40px);text-decoration:none}
-.case+.case{border-top:1px solid var(--line);padding-top:clamp(16px, 3vw, 32px)}
-.case .pic{overflow:hidden;aspect-ratio:16/10;background:var(--bg-2)}
-.case img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
-.case:hover img{transform:scale(1.03)}
-.case .txt{display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
-.case h2{font-size:clamp(26px, 2.8vw, 40px);transition:color .2s}
-.case .txt p{color:var(--muted);max-width:36ch}
-
 /* cards: the title turns blue on hover */
-.tile:hover h2,.tile:focus-visible h2,.case:hover h2,.case:focus-visible h2{color:var(--blue)}
+.tile:hover h2,.tile:focus-visible h2{color:var(--blue)}
 
 /* page heads, sized so the longest word in the title fits (--fit is set per page) */
 .p-head{padding:clamp(40px, 7vw, 96px) 0 clamp(28px, 4vw, 48px);container-type:inline-size}
@@ -247,8 +247,9 @@ a:hover .arrow{transform:translateX(5px)}
   .gallery:has(figure.phone) figure:not(.phone) img{width:100%;max-height:none}
   .gallery:has(figure.phone) figure.phone img{object-fit:cover;object-position:center top}
 }
-.next{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:32px;margin-top:clamp(56px, 8vw, 96px)}
+.next{display:flex;justify-content:space-between;gap:0 24px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:32px;margin-top:clamp(56px, 8vw, 96px)}
 .next a{text-decoration:none;font-weight:700;padding:10px 0}
+.next a:last-child{margin-left:auto;text-align:right}
 .next a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:.25em}
 
 /* footer: the one blue band */
@@ -286,7 +287,6 @@ footer ::selection{background:#fff;color:var(--blue)}
    photo; the name starts 76px down, under the nav). */
 @media (max-aspect-ratio:5/4){
   .nav.over .wrap,.home .wrap{padding:0 var(--pad)}
-  .paths{padding-top:var(--pad)}
   .stage{--px:.3;--ex:650}
   .leap .name{--wb:min(calc(100vw - 2 * var(--pad)), calc((var(--h) * .352 - 76px) / .624));inset:auto;right:calc((var(--sw) - 100vw) * (1 - var(--px)) + var(--pad));top:76px;width:var(--wb);height:calc(var(--wb) * .624)}
   .leap .name .n1{font-size:calc(var(--wb) * .18983);right:auto;left:calc(var(--wb) * -.00418);top:calc(var(--wb) * -.01993)}
@@ -301,7 +301,6 @@ footer ::selection{background:#fff;color:var(--blue)}
   footer .copy{margin-left:0}
   .about .wrap{grid-template-columns:1fr}
   .about .txt{grid-column:1}
-  .case{grid-template-columns:1fr;gap:16px}
   .p-top.portrait{grid-template-columns:1fr}
   .p-top.portrait .hero-img{max-height:none}
   .nav ul a{font-size:14px}

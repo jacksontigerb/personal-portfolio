@@ -1,7 +1,7 @@
 """Writes every page of the site from the content below.
 
 Run from the repo root:  python3 tools/build_site.py
-The PFAS case study in work/pfas-coating/ is written by hand and not touched here.
+The PFAS case study in work/pfas-coating/ is written by hand; only its footer and scripts are kept in step here.
 Share images in assets/og/ come from tools/make_og.py (run it after changing a hero image).
 The backflip on the home page is a sprite sheet made by the scripts in tools/flip/; its numbers are in tools/flip.json.
 """
@@ -373,7 +373,7 @@ def home(hero=None):
         bg = next((x.get("bg") for x in RESEARCH if x["img"] == im and x.get("bg")), None)
         style = f"object-fit:contain;background:{bg}" if bg else f"object-position:{op}"
         return (f'<a class="card rv" href="{h}"><div class="pic">'
-                f'{pic(im, "", up, cover(im, 4 / 3, (1000, 24), (560, 45), (0, 90)), style=style)}</div>'
+                f'{pic(im, "", up, cover(im, 4 / 3, (1001, 24), (801, 31), (0, 72)), style=style)}</div>'
                 f'<h3>{t} <span class="arrow" aria-hidden="true">→</span></h3></a>')
     work = "".join(f"""
   <div class="group">
@@ -400,13 +400,12 @@ def home(hero=None):
               f'style="--bx:{S["bx"] * S["w"]:.3f}%;top:{top:.3f}%;width:{S["w"]}%;aspect-ratio:{S["aspect"]}"></div>')
     name = ('<h1 class="name" id="name"><span class="n1">Jackson</span> <span class="n2">Tiger</span> <span class="n3">Brocklebank</span></h1>'
             if HERO == "leap" else
-            f'<div class="calm" id="name"><h1 class="wide">Jackson Tiger<br>Brocklebank</h1><p>{INTRO}</p></div>')
+            f'<div class="calm"><h1 class="wide" id="name">Jackson Tiger<br>Brocklebank</h1><p>{INTRO}</p></div>')
     leap = f"""<section class="leap" aria-labelledby="name">
   <div class="stage">
     <img class="bg" src="assets/img/dolomites-bg.webp" width="1600" height="1080" alt="A backflip off a rock into an alpine lake in the Dolomites, with friends watching from the top" fetchpriority="high">
     <i class="scrim"></i>
-    {name}
-    <i class="trees"></i>
+    {name}{'<i class="trees"></i>' if HERO == "leap" else ""}
     <img class="me" src="assets/img/dolomites-me.webp" width="188" height="136" alt="" fetchpriority="high" style="left:26.875%;top:35.556%;width:11.75%">
     {diver}
     {splash}
@@ -504,6 +503,19 @@ def redirect(to, anchors=None):
 """
 
 
+def sync_pfas():
+    """The hand written case study gets the same footer, head script and site.js as every other page."""
+    import re
+    f = ROOT / "work/pfas-coating/index.html"
+    t = f.read_text()
+    t = re.sub(r'<footer id="contact".*?</footer>', lambda m: footer_html(), t, count=1, flags=re.S)
+    if 'assets/site.js' not in t:
+        scripts = page("", "", "", "../../").split("<script>", 1)[1].split("</head>", 1)[0]
+        t = t.replace("</head>", "<script>" + scripts + "</head>", 1)
+    f.write_text(t)
+    print("synced work/pfas-coating/index.html")
+
+
 def write(rel, text):
     f = ROOT / rel
     f.parent.mkdir(parents=True, exist_ok=True)
@@ -528,3 +540,4 @@ if __name__ == "__main__":
     write("404.html", not_found())
     write("experience.html", redirect("engineering/", OLD_ANCHORS))
     write("play.html", redirect("./"))
+    sync_pfas()
