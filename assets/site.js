@@ -116,7 +116,7 @@ if (diver && !calm) {
 // Home: the nav sits over the photo at the top, gets out of the way while the photo scrolls under it, and
 // comes back as the white bar once the photo has gone.
 const over = document.querySelector('.nav.over');
-const opening = over && document.querySelector('.leap, .split');
+const opening = over && document.querySelector('.leap, .split, .mtn');
 if (opening) {
   let queued = false;
   const set = () => {
