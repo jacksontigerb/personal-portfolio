@@ -273,7 +273,7 @@ def page(title, desc, body, up, nav="", path="", og="home", extra_head="", home=
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(desc)}">
-<meta name="theme-color" content="#e4e5e7">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="{SITE}{path}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{SITE}{path}">
