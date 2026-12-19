@@ -74,6 +74,8 @@ HID = ' aria-hidden="true"'
 # The home page's opening. "leap": the name set into the film photo, big and in three cuts. "quiet": the same
 # photo and backflip, the name in one calm block. "split": white, name and intro on the left, the photo on the right.
 HERO = "quiet"
+# The name's colour over the photo: "dark" sets it in black on a lifted sky, "light" is the old white on a darkened one.
+HERO_INK = "dark"
 INTRO = "Materials engineer and web designer."
 
 # Where he is, for the clock in the footer. Change it when he moves.
@@ -240,7 +242,7 @@ def nav_html(up, nav="", over=False):
     cur = lambda n: ' aria-current="page"' if n == nav else ""
     return f"""<a class="skip" href="#main">Skip to content</a>
 <header class="nav{' over' if over else ''}"><div class="wrap">
-  <a class="brand" href="{up or './'}" aria-label="Jackson Brocklebank, home">JB</a>
+  <a class="brand" href="{up or './'}" aria-label="Jackson Brocklebank, home"><span class="full">Jackson Brocklebank</span><span class="short">JB</span></a>
   <nav aria-label="Main"><ul>
     <li><a href="{up}websites/"{cur('web')}>Websites</a></li>
     <li><a href="{up}research/"{cur('res')}>Research</a></li>
@@ -289,7 +291,7 @@ def page(title, desc, body, up, nav="", path="", og="home", extra_head="", home=
 <script>(function(d){{var r=d.documentElement;r.classList.add('fl','js');var go=function(){{r.classList.remove('fl')}};setTimeout(go,1500);if(d.fonts&&d.fonts.load){{d.fonts.load("900 125% 1em Archivo").then(go,go)}}else{{go()}}}})(document);</script>
 <script src="{up}assets/site.js" defer></script>{extra_head}
 </head>
-<body{' class="home hero-' + HERO + '"' if home else ""}>
+<body{' class="home hero-' + HERO + ' ink-' + HERO_INK + '"' if home else ""}>
 {nav_html(up, nav, over=home if over is None else over)}
 <main id="main">
 {body}
@@ -310,7 +312,7 @@ def tile(p, up, i=0, n=1):
     img = pic(p['img'], '', up, sizes, vt=f"vt-{p['slug']}" if own else "", style=contain(p))
     return f"""<a class="tile rv" href="{p.get('href') or p['slug'] + '/'}">
   <div class="pic">{img}</div>
-  <div class="txt"><h2 class="wide">{p['title']} <span class="arrow" aria-hidden="true">→</span></h2><p>{p['line']}</p></div>
+  <div class="txt"><h2 class="wide">{p['title']}</h2><p>{p['line']}</p></div>
 </a>"""
 
 
@@ -374,7 +376,7 @@ def home(hero=None):
         style = f"object-fit:contain;background:{bg}" if bg else f"object-position:{op}"
         return (f'<a class="card rv" href="{h}"><div class="pic">'
                 f'{pic(im, "", up, cover(im, 4 / 3, (1001, 24), (801, 31), (0, 72)), style=style)}</div>'
-                f'<h3>{t} <span class="arrow" aria-hidden="true">→</span></h3></a>')
+                f'<h3>{t}</h3></a>')
     work = "".join(f"""
   <div class="group">
     <div class="g-head"><h2 class="wide">{name}</h2><a class="btn more" href="{href}">All {name.lower()} <span class="arrow" aria-hidden="true">→</span></a></div>
@@ -431,7 +433,7 @@ def home(hero=None):
     head = (f'\n<link rel="preload" href="assets/img/flip-sheet.webp" as="image" fetchpriority="low">'
             f'\n<link rel="preload" href="assets/img/splash-sheet.webp" as="image" fetchpriority="low">'
             f'\n<script type="application/ld+json">{person}</script>')
-    return page("Jackson Brocklebank",
+    return page("Jackson Brocklebank | Materials engineer and web designer",
                 "Materials engineer and web designer. PFAS free coatings, carbon capture, flow batteries and websites.",
                 html, up, extra_head=head if HERO != "split" else "", home=True, over=HERO != "split")
 
@@ -441,7 +443,7 @@ def websites():
     cases = "".join(tile(p, up, i, len(WEBSITES)) for i, p in enumerate(WEBSITES))
     html = f"""<div class="wrap">
   <div class="p-head"><h1 class="wide" style="--fit:{fit('Websites')}">Websites</h1>
-    <p class="lede">Hand built sites for filmmakers, photographers and research. Designed around the work, quick on any screen.</p></div>
+    <p class="lede">Hand built sites for filmmakers, photographers and research.</p></div>
   <div class="tiles">{cases}</div>
 </div>
 <section class="together"><div class="wrap">
@@ -449,7 +451,8 @@ def websites():
   <div class="rv"><p>Tell me what the site is for and who it's for. You get a full design to react to, then I build it, test it on every screen and put it live.</p>
   <div class="btns"><a class="btn solid" href="mailto:{EMAIL}?subject=Website">Email me about a site <span class="arrow" aria-hidden="true">→</span></a></div></div>
 </div></section>"""
-    return page("Websites | Jackson Brocklebank", "Websites built by Jackson Brocklebank.", html, up,
+    return page("Websites | Jackson Brocklebank", ("Hand built websites by Jackson Brocklebank: nzgreen.tv for director of photography Chris Kirkham, "
+                 "a concept for wildlife photographer Finley Dennison, and a site for his MSc research."), html, up,
                 nav="web", path="websites/")
 
 
@@ -509,6 +512,7 @@ def sync_pfas():
     f = ROOT / "work/pfas-coating/index.html"
     t = f.read_text()
     t = re.sub(r'<footer id="contact".*?</footer>', lambda m: footer_html(), t, count=1, flags=re.S)
+    t = re.sub(r'<a class="brand".*?</a>', lambda m: nav_html("../../").split('\n')[2].strip(), t, count=1, flags=re.S)
     if 'assets/site.js' not in t:
         scripts = page("", "", "", "../../").split("<script>", 1)[1].split("</head>", 1)[0]
         t = t.replace("</head>", "<script>" + scripts + "</head>", 1)
