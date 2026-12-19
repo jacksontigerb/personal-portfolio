@@ -162,6 +162,7 @@ DEGREES = [("MSc Advanced Materials Science", "UCL, Distinction"),
 ABOUT_PICS = [("ski-powder", "Skiing fresh powder in falling snow", "center 55%"),
               ("dolomites", "A backflip off a rock into an alpine lake in the Dolomites", "30% center"),
               ("surf-cornwall", "Surfing in Cornwall, carving off the top of a wave", "35% center"),
+              ("portrait", "Jackson, photographed on film", "58% 40%"),
               ("senegal-fish", "Out fishing on a pirogue off Senegal, a fresh catch held up behind", "40% center"),
               ("dolomites-dusk", "Looking out over the Dolomites at dusk", "center 70%"),
               ("graduation", "Graduation day with family", "75% center")]
@@ -433,6 +434,7 @@ def home(hero=None):
 <section class="about" id="about"><div class="wrap">
   <h2 class="wide">About</h2>
   <div class="txt rv">{about}</div>
+  <figure class="me-pic rv">{pic("me-sunset", "Jackson at sunset by the sea", up, "(max-width: 800px) 70vw, 26vw")}</figure>
 </div>
 <div class="strip">{pics}</div></section>"""
     head = (f'\n<link rel="preload" href="assets/img/flip-sheet.webp" as="image" fetchpriority="low">'
