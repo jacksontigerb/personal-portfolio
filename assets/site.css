@@ -122,29 +122,32 @@ a:hover .arrow{transform:translateX(5px)}
 
 /* the home page runs to the same edges as the nav and the name, 3vw in */
 .home .wrap{max-width:none;padding:0 3vw}
-/* straight after the lake: each section's heading, with three of its projects beside it */
-.work{padding:clamp(72px, 9vw, 128px) 0 clamp(24px, 4vw, 56px)}
-.group{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:clamp(20px, 3vw, 48px);padding:clamp(28px, 3.5vw, 48px) 0;border-top:1px solid var(--line)}
-.group:first-child{border-top:0;padding-top:0}
-.g-head{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:14px}
-.g-head h2{font-size:clamp(26px, 2.6vw, 40px)}
-.btn.more{min-height:0;padding:6px 0;border:0;border-radius:0;font-size:15px;font-weight:500;color:var(--muted);gap:8px}
-.btn.more:hover{background:none;color:var(--text)}
-.cards{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:12px}
+/* straight after the lake: Websites, its first project large and two beside it; then Research and Engineering
+   side by side, two projects each. Each section's heading has its "All" link on the same line. */
+.work{padding:clamp(64px, 8vw, 112px) 0 clamp(24px, 4vw, 56px)}
+.s-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:clamp(16px, 2vw, 24px)}
+.s-head h2{font-size:clamp(26px, 2.6vw, 40px)}
+.more{display:inline-flex;gap:8px;padding:8px 0;font-size:15px;font-weight:500;color:var(--muted);text-decoration:none;white-space:nowrap;transition:color .2s}
+.more:hover{color:var(--text)}
+.feature{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px 12px}
+.feature .card:first-child{grid-row:span 2;display:flex;flex-direction:column}
+.feature .card:first-child .pic{flex:1;aspect-ratio:auto;min-height:0}
+.feature .card:first-child img{position:absolute;inset:0}
+.feature .pic{aspect-ratio:16/10}
+.pair{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:clamp(32px, 4vw, 64px);margin-top:clamp(64px, 8vw, 112px)}
+.two{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:12px}
 .card{display:block;text-decoration:none}
-.card .pic{aspect-ratio:4/3;overflow:hidden;background:var(--bg-2)}
+.card .pic{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--bg-2)}
 .card img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
 .card:hover img{transform:scale(1.03)}
 .card h3{font-size:15px;font-weight:500;margin-top:10px;line-height:1.35}
 .card:hover h3{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
-/* narrower screens: the heading and its button sit above the cards, which get the full width */
-@media (max-width:1000px){
-  .group{grid-template-columns:1fr}
-  .g-head{flex-direction:row;align-items:center}
-}
 @media (max-width:800px){
-  .cards{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:calc(var(--pad) * -1);padding-right:var(--pad)}
-  .card{scroll-snap-align:start}
+  .feature{grid-template-columns:1fr;row-gap:20px}
+  .feature .card:first-child{grid-row:auto;display:block}
+  .feature .card:first-child .pic{aspect-ratio:16/10}
+  .feature .card:first-child img{position:static}
+  .pair{grid-template-columns:1fr;gap:56px}
 }
 
 .about{padding:clamp(48px, 6vw, 88px) 0 clamp(72px, 9vw, 120px)}

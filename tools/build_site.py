@@ -81,17 +81,16 @@ INTRO = "Materials engineer and web designer."
 # Where he is, for the clock in the footer. Change it when he moves.
 PLACE, ZONE = "Hakuba", "Asia/Tokyo"
 
-# The home page: each section's heading beside three of its projects (link, title, picture, crop).
+# The home page (link, title, picture, crop). Websites is the main section: its first project large, the other two
+# beside it. Research and Engineering share a row underneath, two projects each.
 GROUPS = [
     ("Websites", "websites/", [("websites/nzgreen/", "nzgreen.tv", "nzgreen-heli", "30% center"),
                                ("websites/finley/", "Finley Dennison", "finley", "60% center"),
                                ("websites/dwr/", "Fluorine free DWR", "dwr", "center")]),
     ("Research", "research/", [("work/pfas-coating/", "PFAS free coating", "pfas", "center"),
-                               ("research/curtin/", "Carbon capture", "curtin-grind", "center"),
-                               ("research/redox/", "Flow batteries", "redox", "center")]),
+                               ("research/curtin/", "Carbon capture", "curtin-grind", "center")]),
     ("Engineering", "engineering/", [("engineering/hydro/", "£50 hydroturbine", "hydro", "center 40%"),
-                                     ("engineering/solar/", "Solar boat", "solar", "center"),
-                                     ("engineering/bikes/", "Brocklebikes", "bikes", "center")]),
+                                     ("engineering/solar/", "Solar boat", "solar", "center")]),
 ]
 
 RESEARCH = [
@@ -371,17 +370,24 @@ def home(hero=None):
         "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University College London"},
                      {"@type": "CollegeOrUniversity", "name": "University of Exeter"}],
         "sameAs": [LINKEDIN]}, ensure_ascii=False)
-    def card(h, t, im, op):
+    def card(h, t, im, op, box, sizes):
         bg = next((x.get("bg") for x in RESEARCH if x["img"] == im and x.get("bg")), None)
         style = f"object-fit:contain;background:{bg}" if bg else f"object-position:{op}"
         return (f'<a class="card rv" href="{h}"><div class="pic">'
-                f'{pic(im, "", up, cover(im, 4 / 3, (1001, 24), (801, 31), (0, 72)), style=style)}</div>'
+                f'{pic(im, "", up, cover(im, box, *sizes), style=style)}</div>'
                 f'<h3>{t}</h3></a>')
-    work = "".join(f"""
-  <div class="group">
-    <div class="g-head"><h2 class="wide">{name}</h2><a class="btn more" href="{href}">All {name.lower()} <span class="arrow" aria-hidden="true">→</span></a></div>
-    <div class="cards">{"".join(card(*c) for c in cards)}</div>
-  </div>""" for name, href, cards in GROUPS)
+    head = lambda name, href: (f'<div class="s-head"><h2 class="wide">{name}</h2>'
+                               f'<a class="more" href="{href}">All {name.lower()} <span class="arrow" aria-hidden="true">→</span></a></div>')
+    (wname, whref, wcards), *rest = GROUPS
+    big = card(*wcards[0], 1.2, ((801, 66), (0, 100)))
+    small = "".join(card(*c, 16 / 10, ((801, 33), (0, 100))) for c in wcards[1:])
+    halves = "".join(f"""
+    <div class="sec">{head(name, href)}<div class="two">{"".join(card(*c, 4 / 3, ((801, 24), (0, 48))) for c in cards)}</div></div>"""
+                     for name, href, cards in rest)
+    work = f"""
+  <div class="sec">{head(wname, whref)}<div class="feature">{big}{small}</div></div>
+  <div class="pair">{halves}
+  </div>"""
     strip = lambda hidden: "".join(
         f'<figure{HID if hidden else ""}>'
         f'{pic(n, "" if hidden else a, up, "(max-width: 800px) 60vw, 30vw", style=f"object-position:{op}")}</figure>'
