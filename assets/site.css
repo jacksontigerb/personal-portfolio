@@ -122,18 +122,14 @@ a:hover .arrow{transform:translateX(5px)}
 
 /* the home page runs to the same edges as the nav and the name, 3vw in */
 .home .wrap{max-width:none;padding:0 3vw}
-/* straight after the lake: Websites, its first project large and two beside it; then Research and Engineering
+/* straight after the lake: Websites, three previews in a row; then Research and Engineering
    side by side, two projects each. Each section's heading has its "All" link on the same line. */
 .work{padding:clamp(64px, 8vw, 112px) 0 clamp(24px, 4vw, 56px)}
 .s-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:clamp(16px, 2vw, 24px)}
 .s-head h2{font-size:clamp(26px, 2.6vw, 40px)}
 .more{display:inline-flex;gap:8px;padding:8px 0;font-size:15px;font-weight:500;color:var(--muted);text-decoration:none;white-space:nowrap;transition:color .2s}
 .more:hover{color:var(--text)}
-.feature{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px 12px}
-.feature .card:first-child{grid-row:span 2;display:flex;flex-direction:column}
-.feature .card:first-child .pic{flex:1;aspect-ratio:auto;min-height:0}
-.feature .card:first-child img{position:absolute;inset:0}
-.feature .pic{aspect-ratio:16/10}
+.three{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:12px}
 .pair{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:clamp(32px, 4vw, 64px);margin-top:clamp(64px, 8vw, 112px)}
 .two{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:12px}
 .card{display:block;text-decoration:none}
@@ -143,10 +139,7 @@ a:hover .arrow{transform:translateX(5px)}
 .card h3{font-size:15px;font-weight:500;margin-top:10px;line-height:1.35}
 .card:hover h3{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 @media (max-width:800px){
-  .feature{grid-template-columns:1fr;row-gap:20px}
-  .feature .card:first-child{grid-row:auto;display:block}
-  .feature .card:first-child .pic{aspect-ratio:16/10}
-  .feature .card:first-child img{position:static}
+  .three{grid-template-columns:1fr;row-gap:20px}
   .pair{grid-template-columns:1fr;gap:56px}
 }
 

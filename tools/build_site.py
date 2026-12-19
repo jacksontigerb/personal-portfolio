@@ -81,12 +81,12 @@ INTRO = "Materials engineer and web designer."
 # Where he is, for the clock in the footer. Change it when he moves.
 PLACE, ZONE = "Hakuba", "Asia/Tokyo"
 
-# The home page (link, title, picture, crop). Websites is the main section: its first project large, the other two
-# beside it. Research and Engineering share a row underneath, two projects each.
+# The home page (link, title, picture, crop). Websites is the main section, three in a row, each a preview of the site
+# in a browser and a phone (tools/make_previews.py). Research and Engineering share a row underneath, two projects each.
 GROUPS = [
-    ("Websites", "websites/", [("websites/nzgreen/", "nzgreen.tv", "nzgreen-heli", "30% center"),
-                               ("websites/finley/", "Finley Dennison", "finley", "60% center"),
-                               ("websites/dwr/", "Fluorine free DWR", "dwr", "center")]),
+    ("Websites", "websites/", [("websites/nzgreen/", "nzgreen.tv", "nzgreen-card", "center"),
+                               ("websites/finley/", "Finley Dennison", "finley-card", "center"),
+                               ("websites/dwr/", "Fluorine free DWR", "dwr-card", "center")]),
     ("Research", "research/", [("work/pfas-coating/", "PFAS free coating", "pfas", "center"),
                                ("research/curtin/", "Carbon capture", "curtin-grind", "center")]),
     ("Engineering", "engineering/", [("engineering/hydro/", "£50 hydroturbine", "hydro", "center 40%"),
@@ -133,21 +133,21 @@ ENGINEERING = [
 ]
 
 WEBSITES = [
-    dict(slug="nzgreen", title="nzgreen.tv", img="nzgreen", url="https://nzgreen.tv/",
+    dict(slug="nzgreen", title="nzgreen.tv", img="nzgreen", card="nzgreen-card", url="https://nzgreen.tv/",
          line="Site for Chris Kirkham, a director of photography who has filmed in 132 countries.",
          lede="A new site for Chris Kirkham, director of photography. Built for producers deciding who to hire.",
          facts=[("Client", "Chris Kirkham, NZ Greenroom"), ("Launched", "December 2026"),
                 ("Built", "Custom WordPress theme")],
          body=["His showreel opens the site, full screen. The photography follows his own album, and live clocks show the time in six cities."],
          gallery=["nzgreen-photo", "nzgreen-phone"]),
-    dict(slug="finley", title="Finley Dennison", img="finley",
+    dict(slug="finley", title="Finley Dennison", img="finley", card="finley-card",
          line="A concept site for a wildlife photographer, built around his stories.",
          lede="A concept site for Finley Dennison, a wildlife photographer. His work grouped into stories, each opening on one full screen photograph.",
          facts=[("Client", "Finley Dennison, wildlife photographer"), ("Status", "Concept, December 2026"),
                 ("Built", "Hand coded")],
          body=["Every gallery row fits edge to edge on any screen, and any photo opens full screen."],
          gallery=["finley-stories", "finley-viewer", "finley-phone"]),
-    dict(slug="dwr", title="Fluorine free DWR", img="dwr",
+    dict(slug="dwr", title="Fluorine free DWR", img="dwr", card="dwr-card",
          url="https://jacksontigerb.github.io/fluorine-free-DWR/",
          line="The site for my MSc research, with interactive results.",
          lede="A site for my MSc research on PFAS free water repellent coatings. Results anyone can explore.",
@@ -307,8 +307,8 @@ def tile(p, up, i=0, n=1):
     wide3, wide2 = last and n % 3 == 2, last and n % 2 == 1
     sizes = (f"(min-width: 1000px) {66 if wide3 else 33}vw, (min-width: 560px) {100 if wide2 else 50}vw, 100vw"
              if p.get("bg") else
-             cover(p['img'], 4 / 3, (1000, 66 if wide3 else 33), (560, 100 if wide2 else 50), (0, 100)))
-    img = pic(p['img'], '', up, sizes, vt=f"vt-{p['slug']}" if own else "", style=contain(p))
+             cover(p.get('card', p['img']), 4 / 3, (1000, 66 if wide3 else 33), (560, 100 if wide2 else 50), (0, 100)))
+    img = pic(p.get('card', p['img']), '', up, sizes, vt=f"vt-{p['slug']}" if own and not p.get('card') else "", style=contain(p))
     return f"""<a class="tile rv" href="{p.get('href') or p['slug'] + '/'}">
   <div class="pic">{img}</div>
   <div class="txt"><h2 class="wide">{p['title']}</h2><p>{p['line']}</p></div>
@@ -379,13 +379,12 @@ def home(hero=None):
     head = lambda name, href: (f'<div class="s-head"><h2 class="wide">{name}</h2>'
                                f'<a class="more" href="{href}">All {name.lower()} <span class="arrow" aria-hidden="true">→</span></a></div>')
     (wname, whref, wcards), *rest = GROUPS
-    big = card(*wcards[0], 1.2, ((801, 66), (0, 100)))
-    small = "".join(card(*c, 16 / 10, ((801, 33), (0, 100))) for c in wcards[1:])
+    webs = "".join(card(*c, 4 / 3, ((801, 33), (0, 100))) for c in wcards)
     halves = "".join(f"""
     <div class="sec">{head(name, href)}<div class="two">{"".join(card(*c, 4 / 3, ((801, 24), (0, 48))) for c in cards)}</div></div>"""
                      for name, href, cards in rest)
     work = f"""
-  <div class="sec">{head(wname, whref)}<div class="feature">{big}{small}</div></div>
+  <div class="sec">{head(wname, whref)}<div class="three">{webs}</div></div>
   <div class="pair">{halves}
   </div>"""
     strip = lambda hidden: "".join(
