@@ -432,9 +432,9 @@ def home(hero=None):
 </div></section>
 
 <section class="about" id="about"><div class="wrap">
-  <h2 class="wide">About</h2>
+  <div class="a-head"><h2 class="wide">About</h2>
+    <figure class="me-pic rv">{pic("me-sunset", "Jackson at sunset by the sea", up, "(max-width: 800px) 70vw, 26vw")}</figure></div>
   <div class="txt rv">{about}</div>
-  <figure class="me-pic rv">{pic("me-sunset", "Jackson at sunset by the sea", up, "(max-width: 800px) 70vw, 26vw")}</figure>
 </div>
 <div class="strip">{pics}</div></section>"""
     head = (f'\n<link rel="preload" href="assets/img/flip-sheet.webp" as="image" fetchpriority="low">'
