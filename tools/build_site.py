@@ -119,17 +119,14 @@ ENGINEERING = [
          lede="A hydroturbine built at Exeter for about £50, then tested in a stream. It made enough power to light a bulb."),
     dict(slug="solar", title="Solar boat", img="solar",
          line="An Exeter team build, designed, machined and raced in the Netherlands.",
-         lede="A solar powered boat built by a team at Exeter. Drawing to water in eight months, then raced in the Netherlands.",
-         facts=[("My part", "CAD and workshop"), ("When", "Oct 2024 to May 2025"),
-                ("Raced in", "Ultimate Solar Boat Challenge")],
-         body=["I modelled parts in Onshape and machined aluminium brackets on the lathe and bandsaw. I also learnt to work with fibreglass.",
-               "I helped the finance team budget for the solar panel components and buy them."]),
+         lede="A solar powered boat I helped build at Exeter, then raced with the team in the Netherlands.",
+         body=["I worked on the CAD and in the workshop, modelling parts in Onshape and then machining them, including some aluminium brackets I made on the lathe and bandsaw. I learnt to work with fibreglass while we were building it, and helped the finance team budget for the solar panels too.",
+               "We took it to the Ultimate Solar Boat Challenge. We didn't win, but in eight months it went from a drawing to something that got in the water and held together."]),
     dict(slug="bridge", title="Balsa bridge", img="bridge",
          line="A team build at Exeter, from project management to mechanical design. The only bridge in our group to hold under full load.",
          lede="A team balsa bridge at Exeter, and the only one in the group to hold on test day.",
-         facts=[("My part", "Design team"), ("Build", "Two hours, one attempt"), ("Load", "A large radio controlled car")],
-         body=["I spent an afternoon making a small prototype first. Pushed from the side, it fell almost immediately, so we added lateral bracing.",
-               "On the day ours carried the car with no structural damage. The others wobbled, cracked or collapsed sideways."]),
+         body=["I was on the design team, and spent an afternoon making a small prototype before the real thing. When I pushed it from the side it fell almost immediately, so we made sure the final one had lateral support.",
+               "On the day we had two hours and one attempt. Ours held a large radio controlled car with no structural damage, while the others wobbled and cracked or collapsed sideways."]),
     dict(slug="bikes", title="Brocklebikes", img="bikes",
          line="A bike repair business I started at sixteen. 495+ bikes fixed.",
          lede="I started repairing bikes at sixteen and taught myself as I went. More than 495 bikes fixed, and a winter service run with my dad in 2026."),
@@ -464,7 +461,7 @@ def websites():
 <section class="together"><div class="wrap">
   <h2 class="wide">Working together</h2>
   <div class="rv"><p>Tell me what the site is for and who it's for. You get a full design to react to, then I build it, test it on every screen and put it live.</p>
-  <p>From A$1,500, and you can add new work yourself.</p>
+  <p>Sites start from £750 (A$1,500), and you can add new work yourself.</p>
   <div class="btns"><a class="btn solid" href="mailto:{EMAIL}?subject=Website">Email me about a site <span class="arrow" aria-hidden="true">→</span></a></div></div>
 </div></section>"""
     return page("Websites | Jackson Brocklebank", ("Hand built websites by Jackson Brocklebank: nzgreen.tv for director of photography Chris Kirkham, "
