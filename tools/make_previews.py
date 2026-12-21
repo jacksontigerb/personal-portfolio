@@ -38,15 +38,16 @@ def place(canvas, img, x, y, radius):
 
 
 def make(desk, phone, back, domain):
-    # backdrop: the site's own lead picture, blurred and dimmed
+    # backdrop: the site's own lead picture, blurred and lifted towards white, so three dark sites don't merge
     bg = load(back)
     s = max(W / bg.width, H / bg.height)
     bg = bg.resize((round(bg.width * s) + 2, round(bg.height * s) + 2), Image.LANCZOS)
     bg = bg.crop(((bg.width - W) // 2, (bg.height - H) // 2, (bg.width - W) // 2 + W, (bg.height - H) // 2 + H))
-    canvas = ImageEnhance.Brightness(bg.filter(ImageFilter.GaussianBlur(70))).enhance(0.6)
+    soft = ImageEnhance.Color(bg.filter(ImageFilter.GaussianBlur(70))).enhance(1.8)
+    canvas = Image.blend(soft, Image.new("RGB", (W, H), (255, 255, 255)), 0.66)
 
     # browser window, the whole first screen at 16:10
-    BW, BAR = 1020, 40
+    BW, BAR = 1110, 40
     shot = load(desk).resize((BW, round(BW * 10 / 16)), Image.LANCZOS)
     win = Image.new("RGB", (BW, shot.height + BAR), (246, 245, 243))
     d = ImageDraw.Draw(win)
@@ -61,14 +62,14 @@ def make(desk, phone, back, domain):
     win.paste(shot, (0, BAR))
 
     # phone, the first screen on a phone
-    PH, bezel = 760, 12
+    PH, bezel = 800, 12
     p = load(phone)
     p = p.resize((round(p.width * (PH - 2 * bezel) / p.height), PH - 2 * bezel), Image.LANCZOS)
     body = Image.new("RGB", (p.width + 2 * bezel, PH), (16, 16, 16))
     body.paste(p, (bezel, bezel), rounded(p, 40))
 
     # side by side, centred on the canvas together
-    gap = 48
+    gap = 32
     wx = (W - (win.width + gap + body.width)) // 2
     place(canvas, win, wx, (H - win.height) // 2, 12)
     place(canvas, body, wx + win.width + gap, (H - PH) // 2, 48)

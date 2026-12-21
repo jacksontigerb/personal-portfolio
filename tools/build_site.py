@@ -38,11 +38,11 @@ LEDE = "Renewable energy engineering at Exeter, then materials science at UCL. I
 ABOUT_LEAD = ("I grew up between Windsor, Cornwall and London, surfing, climbing, studying and getting outside "
               "whenever I could, and now I'm in Hakuba for a ski season. Trying a bit of everything and getting stuck in "
               "sums me up pretty well.")
-ABOUT = ["I taught myself bike repair well enough to run a small business. These days websites are one of my main "
-         "things, and I'm building them for directors of photography and camera operators.",
-         "On the more serious side, I studied renewable energy engineering at Exeter and materials science at UCL, and "
-         "this autumn I was at Curtin University in Perth working on carbon capture. Long term, I want to work where "
-         "materials and clean energy meet."]
+ABOUT = ["I studied renewable energy engineering at Exeter and materials science at UCL. I also taught myself bike repair "
+         "well enough to run a small business, and I make websites for directors of photography and camera operators."]
+# The career half of the old About, at the top of the Research page.
+RESEARCH_LEDE = ("In autumn 2026 I was at Curtin University in Perth working on carbon capture. Long term, I want to work "
+                 "where materials and clean energy meet.")
 
 ALTS = {
     "pfas": "A water droplet coming down onto a coated sample in the goniometer",
@@ -81,16 +81,16 @@ INTRO = "Materials engineer and web designer."
 # Where he is, for the clock in the footer. Change it when he moves.
 PLACE, ZONE = "Hakuba", "Asia/Tokyo"
 
-# The home page (link, title, picture, crop). Websites is the main section, three in a row, each a preview of the site
+# The home page (link, title, picture, crop, one line). Websites is the main section, three in a row, each a preview of the site
 # in a browser and a phone (tools/make_previews.py). Research and Engineering share a row underneath, two projects each.
 GROUPS = [
-    ("Websites", "websites/", [("websites/nzgreen/", "nzgreen.tv", "nzgreen-card", "center"),
-                               ("websites/finley/", "Finley Dennison", "finley-card", "center"),
-                               ("websites/dwr/", "Fluorine free DWR", "dwr-card", "center")]),
-    ("Research", "research/", [("work/pfas-coating/", "PFAS free coating", "pfas", "center"),
-                               ("research/curtin/", "Carbon capture", "curtin-grind", "center")]),
-    ("Engineering", "engineering/", [("engineering/hydro/", "£50 hydroturbine", "hydro", "center 40%"),
-                                     ("engineering/solar/", "Solar boat", "solar", "center")]),
+    ("Websites", "websites/", [("websites/nzgreen/", "nzgreen.tv", "nzgreen-card", "center", "A director of photography's new site"),
+                               ("websites/finley/", "Finley Dennison", "finley-card", "center", "Concept for a wildlife photographer"),
+                               ("websites/dwr/", "Fluorine free DWR", "dwr-card", "center", "My MSc results, made interactive")]),
+    ("Research", "research/", [("work/pfas-coating/", "PFAS free coating", "pfas", "center", "MSc project with Finisterre"),
+                               ("research/curtin/", "Carbon capture", "curtin-grind", "center", "Ten weeks at Curtin University, Perth")]),
+    ("Engineering", "engineering/", [("engineering/hydro/", "£50 hydroturbine", "hydro", "center 40%", "Powered a light bulb from a stream"),
+                                     ("engineering/solar/", "Solar boat", "solar", "center", "Raced in the Netherlands")]),
 ]
 
 RESEARCH = [
@@ -119,14 +119,21 @@ ENGINEERING = [
          lede="A hydroturbine built at Exeter for about £50, then tested in a stream. It made enough power to light a bulb."),
     dict(slug="solar", title="Solar boat", img="solar",
          line="An Exeter team build, designed, machined and raced in the Netherlands.",
-         lede="A solar powered boat built by a team at Exeter. I worked on the CAD and the workshop fabrication. Drawing to water in eight months, then raced in the Netherlands."),
+         lede="A solar powered boat built by a team at Exeter. Drawing to water in eight months, then raced in the Netherlands.",
+         facts=[("My part", "CAD and workshop"), ("When", "Oct 2024 to May 2025"),
+                ("Raced in", "Ultimate Solar Boat Challenge")],
+         body=["I modelled parts in Onshape and machined aluminium brackets on the lathe and bandsaw. I also learnt to work with fibreglass.",
+               "I helped the finance team budget for the solar panel components and buy them."]),
     dict(slug="bridge", title="Balsa bridge", img="bridge",
          line="A team build at Exeter, from project management to mechanical design. The only bridge in our group to hold under full load.",
-         lede="A team balsa bridge at Exeter. My prototype collapsed when pushed sideways, so we added lateral bracing. On test day it carried a large radio controlled car, the only bridge in the group that held."),
+         lede="A team balsa bridge at Exeter, and the only one in the group to hold on test day.",
+         facts=[("My part", "Design team"), ("Build", "Two hours, one attempt"), ("Load", "A large radio controlled car")],
+         body=["I spent an afternoon making a small prototype first. Pushed from the side, it fell almost immediately, so we added lateral bracing.",
+               "On the day ours carried the car with no structural damage. The others wobbled, cracked or collapsed sideways."]),
     dict(slug="bikes", title="Brocklebikes", img="bikes",
          line="A bike repair business I started at sixteen. 495+ bikes fixed.",
          lede="I started repairing bikes at sixteen and taught myself as I went. More than 495 bikes fixed, and a winter service run with my dad in 2026."),
-    dict(slug="maze", title="Maze robot", img="maze",
+    dict(slug="maze", title="Maze robot", img="maze", hidden=True,   # page kept for old links, off the Engineering page
          line="An Arduino robot we built at Exeter. It solved the maze on its own.",
          lede="Built at Exeter with ultrasonic sensors, control logic and a lot of soldering, in a 3D printed shell we designed. It found its own way through the maze.",
          gallery=["maze-shell"]),
@@ -305,10 +312,10 @@ def page(title, desc, body, up, nav="", path="", og="home", extra_head="", home=
 def tile(p, up, i=0, n=1):
     own = not p.get("href")
     last = i == n - 1                                      # the last tile runs two wide where a row would end short
-    wide3, wide2 = last and n % 3 == 2, last and n % 2 == 1
+    wide3, wide2 = (last and n % 3 == 2) or n == 4, last and n % 2 == 1   # four go two by two
     sizes = (f"(min-width: 1000px) {66 if wide3 else 33}vw, (min-width: 560px) {100 if wide2 else 50}vw, 100vw"
              if p.get("bg") else
-             cover(p.get('card', p['img']), 4 / 3, (1000, 66 if wide3 else 33), (560, 100 if wide2 else 50), (0, 100)))
+             cover(p.get('card', p['img']), 4 / 3, (1000, (50 if n == 4 else 66) if wide3 else 33), (560, 100 if wide2 else 50), (0, 100)))
     img = pic(p.get('card', p['img']), '', up, sizes, vt=f"vt-{p['slug']}" if own and not p.get('card') else "", style=contain(p))
     return f"""<a class="tile rv" href="{p.get('href') or p['slug'] + '/'}">
   <div class="pic">{img}</div>
@@ -331,8 +338,8 @@ def project_page(p, section, items, label):
         gal = f'<div class="gallery">{figs}</div>'
     visit = (f'<div class="btns"><a class="btn solid" href="{p["url"]}">Visit {p["title"]} '
              f'<span class="arrow" aria-hidden="true">→</span></a></div>') if p.get("url") else ""
-    own = [x for x in items if not x.get("href")]
-    nxt = own[(own.index(p) + 1) % len(own)]
+    own = [x for x in items if not x.get("href") and not x.get("hidden")]
+    nxt = own[(own.index(p) + 1) % len(own)] if p in own else own[0]
     folder = SECTIONS[section]
     w, h = _webp_size(ROOT / f"assets/img/{p['img']}-1600.webp")
     portrait = h > w
@@ -371,12 +378,12 @@ def home(hero=None):
         "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University College London"},
                      {"@type": "CollegeOrUniversity", "name": "University of Exeter"}],
         "sameAs": [LINKEDIN]}, ensure_ascii=False)
-    def card(h, t, im, op, box, sizes):
+    def card(h, t, im, op, line, box, sizes):
         bg = next((x.get("bg") for x in RESEARCH if x["img"] == im and x.get("bg")), None)
         style = f"object-fit:contain;background:{bg}" if bg else f"object-position:{op}"
         return (f'<a class="card rv" href="{h}"><div class="pic">'
                 f'{pic(im, "", up, cover(im, box, *sizes), style=style)}</div>'
-                f'<h3>{t}</h3></a>')
+                f'<h3>{t}</h3><p>{line}</p></a>')
     head = lambda name, href: (f'<div class="s-head"><h2 class="wide">{name}</h2>'
                                f'<a class="more" href="{href}">All {name.lower()} <span class="arrow" aria-hidden="true">→</span></a></div>')
     (wname, whref, wcards), *rest = GROUPS
@@ -386,7 +393,7 @@ def home(hero=None):
                      for name, href, cards in rest)
     work = f"""
   <div class="sec">{head(wname, whref)}<div class="three">{webs}</div></div>
-  <div class="pair">{halves}
+  <div class="pair" id="projects">{halves}
   </div>"""
     strip = lambda hidden: "".join(
         f'<figure{HID if hidden else ""}>'
@@ -408,7 +415,8 @@ def home(hero=None):
               f'style="--bx:{S["bx"] * S["w"]:.3f}%;top:{top:.3f}%;width:{S["w"]}%;aspect-ratio:{S["aspect"]}"></div>')
     name = ('<h1 class="name" id="name"><span class="n1">Jackson</span> <span class="n2">Tiger</span> <span class="n3">Brocklebank</span></h1>'
             if HERO == "leap" else
-            f'<div class="calm"><h1 class="wide" id="name">Jackson Tiger<br>Brocklebank</h1><p>{INTRO}</p></div>')
+            f'<div class="calm"><h1 class="wide" id="name">Jackson Tiger<br>Brocklebank</h1><p>{INTRO}</p>'
+            '<div class="doors"><a href="websites/">Websites</a><a href="#projects">Engineering and research</a></div></div>')
     leap = f"""<section class="leap" aria-labelledby="name">
   <div class="stage">
     <img class="bg" src="assets/img/dolomites-bg.webp" width="1600" height="1080" alt="A backflip off a rock into an alpine lake in the Dolomites, with friends watching from the top" fetchpriority="high">
@@ -456,6 +464,7 @@ def websites():
 <section class="together"><div class="wrap">
   <h2 class="wide">Working together</h2>
   <div class="rv"><p>Tell me what the site is for and who it's for. You get a full design to react to, then I build it, test it on every screen and put it live.</p>
+  <p>From A$1,500, and you can add new work yourself.</p>
   <div class="btns"><a class="btn solid" href="mailto:{EMAIL}?subject=Website">Email me about a site <span class="arrow" aria-hidden="true">→</span></a></div></div>
 </div></section>"""
     return page("Websites | Jackson Brocklebank", ("Hand built websites by Jackson Brocklebank: nzgreen.tv for director of photography Chris Kirkham, "
@@ -465,10 +474,11 @@ def websites():
 
 def section_page(key, title, items, desc, head):
     up = "../"
+    items = [p for p in items if not p.get("hidden")]
     tiles = "".join(tile(p, up, i, len(items)) for i, p in enumerate(items))
     html = f"""<div class="wrap">
   <div class="p-head"><h1 class="wide" style="--fit:{fit(title)}">{title}</h1>{head}</div>
-  <div class="tiles">{tiles}</div>
+  <div class="tiles{' four' if len(items) == 4 else ''}">{tiles}</div>
 </div>"""
     return page(f"{title} | Jackson Brocklebank", desc, html, up, nav=key, path=f"{SECTIONS[key]}/")
 
@@ -478,12 +488,12 @@ def research():
     return section_page("res", "Research", RESEARCH,
                         "MSc Advanced Materials Science, UCL (Distinction). BEng Renewable Energy Engineering, Exeter. "
                         "PFAS free coatings, carbon capture and flow batteries.",
-                        f'\n    <ul class="degrees">{degrees}</ul>')
+                        f'\n    <p class="lede">{RESEARCH_LEDE}</p>\n    <ul class="degrees">{degrees}</ul>')
 
 
 def engineering():
     return section_page("eng", "Engineering", ENGINEERING,
-                        "Builds by Jackson Brocklebank: a £50 hydroturbine, a solar boat, a balsa bridge, a maze robot and a bike repair business.",
+                        "Builds by Jackson Brocklebank: a £50 hydroturbine, a solar boat, a balsa bridge and a bike repair business.",
                         "")
 
 

@@ -42,6 +42,9 @@ h1{font-family:var(--ogg);font-weight:400;font-size:clamp(34px,5vw,56px);line-he
 /* the one line that matters, stated first */
 .finding{margin-top:24px;font-size:19px;line-height:1.5;max-width:62ch;color:var(--ink);}
 
+.lead-pic{margin-top:32px;}
+.lead-pic img{max-height:max(220px,42svh);object-fit:cover;object-position:center 62%;}
+
 /* spec card: the character sheet idea, carrying real parameters */
 .spec{margin-top:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;}
 .spec div{padding:14px 0;border-top:1px solid var(--line);}
@@ -121,19 +124,10 @@ tr:last-child td{border-bottom:0;}
 <main id="main">
 <header class="case-head">
   <h1>A PFAS free water repellent coating for cotton</h1>
-  <p class="standfirst">My Master&#8217;s project at UCL, run with Finisterre. I made a fluorine free coating, put it on cotton, and measured it against Finisterre&#8217;s commercial finish through sandpaper abrasion and washing.</p>
-  <p class="finding">Static contact angle could not tell any of the coatings apart, or tell them from the commercial finish. Roll off angle could, and after 20 wash cycles it showed the commercial finish losing most of its shedding while the coatings on cotton ended close to where they began.</p>
-
-  <dl class="spec">
-    <div><dt>Coating</dt><dd>Stearyl acrylate, vinyl terminated PDMS and glycidyl methacrylate emulsion, crosslinked with a blocked isocyanate</dd></div>
-    <div><dt>Variants</dt><dd>Binder alone, plus 3 wt% bare anatase TiO&#8322;, plus 3 wt% TiO&#8322; modified with vinyltrimethoxysilane</dd></div>
-    <div><dt>Fabrics</dt><dd>Plain woven cotton; Finisterre technical fabric, unfinished and with its factory finish</dd></div>
-    <div><dt>Samples</dt><dd>Three swatches per condition, cut from one coated batch per bath</dd></div>
-    <div><dt>Instruments</dt><dd>ATR-FTIR, XRF, SEM-EDX, TGA, goniometer, tilting stage</dd></div>
-    <div><dt>Wear</dt><dd>200 sandpaper abrasion cycles; 20 wash cycles</dd></div>
-    <div><dt>Contact angle on cotton</dt><dd class="num">132 to 135&deg;, against 132 &plusmn; 5&deg; for the commercial finish on its own fabric</dd></div>
-    <div><dt>Status</dt><dd>Lab work finished July 2026, dissertation submitted</dd></div>
-  </dl>
+  <p class="standfirst">For my Master&#8217;s at UCL I made a fluorine free coating for cotton and tested it against the finish Finisterre uses on its own fabric.</p>
+  <figure class="lead-pic"><img width="1200" height="630" src="../../assets/pfas/c-a1-droplet.jpg" alt="A water droplet sitting on cotton coated with the binder only bath, seen side on in the goniometer" fetchpriority="high"></figure>
+  <p class="finding">On cotton it reached the same contact angle as Finisterre&#8217;s finish does on their fabric, 132 to 135&deg; against 132&deg;. On Finisterre&#8217;s fabric, both shed water less well after 20 wash cycles and ended level.</p>
+  <p class="finding">I synthesised the binder emulsion, modified the titania, coated every sample, ran the characterisation and the wear testing, and did the analysis. Prospero Taroni-Junior supervised it, and Abbie Spence at Finisterre supplied the fabric and their finish.</p>
 </header>
 
 <section id="question">
@@ -142,13 +136,18 @@ tr:last-child td{border-bottom:0;}
   <p>The project asked two things. Does adding silane modified titania to a fluorine free binder make it better on cotton? And how does the finish behave once it has been rubbed and washed, measured by how water leaves the fabric rather than by contact angle alone?</p>
 </section>
 
-<section id="part">
-  <h2>My part</h2>
-  <p>This was my MSc research project at UCL, supervised by Prospero Taroni-Junior, with Abbie Spence at Finisterre supplying the fabric and their commercial finish as the benchmark. I synthesised the binder emulsion, modified the titania, coated every sample, ran the characterisation and the wear testing, and did the analysis.</p>
-</section>
-
 <section id="method">
   <h2>Method</h2>
+  <dl class="spec">
+    <div><dt>Coating</dt><dd>Stearyl acrylate, vinyl terminated PDMS and glycidyl methacrylate emulsion, crosslinked with a blocked isocyanate</dd></div>
+    <div><dt>Variants</dt><dd>Binder alone, plus 3 wt% bare anatase TiO&#8322;, plus 3 wt% TiO&#8322; modified with vinyltrimethoxysilane</dd></div>
+    <div><dt>Fabrics</dt><dd>Plain woven cotton; Finisterre technical fabric, unfinished and with its factory finish</dd></div>
+    <div><dt>Samples</dt><dd>Three swatches per condition, cut from one coated batch per bath</dd></div>
+    <div><dt>Instruments</dt><dd>ATR-FTIR, XRF, SEM-EDX, TGA, goniometer, tilting stage</dd></div>
+    <div><dt>Wear</dt><dd>200 sandpaper abrasion cycles; 20 wash cycles</dd></div>
+    <div><dt>Contact angle on cotton</dt><dd class="num">132 to 135&deg;, against 132 &plusmn; 5&deg; for the commercial finish on its own fabric</dd></div>
+    <div><dt>Status</dt><dd>Lab work finished July 2026, MSc awarded with Distinction</dd></div>
+  </dl>
   <p>One binder, three pad baths, so that any difference between them comes from the particles and not from the chemistry or the process. The titania modification went through three iterations and the second was used. Swatches were dipped for 60 seconds, padded by hand and cured at 150&deg;C for 3 minutes. Hand padding gave a wet pickup of 96 to 131%, well above the 70% I was aiming for, which matters later.</p>
   <p>ATR-FTIR, XRF and SEM-EDX confirmed the binder and titania were on the fibres before anything was tested for performance. Static contact angle is the median over 2 to 10 seconds after the drop lands. Roll off angle is the tilt at which a drop starts to move, on a stage that goes to 90&deg;.</p>
   <p>Wear was two separate routes on separate coupons, measured on the same coupons at every stage, so each one is its own control:</p>
