@@ -461,7 +461,7 @@ def websites():
 <section class="together"><div class="wrap">
   <h2 class="wide">Working together</h2>
   <div class="rv"><p>Tell me what the site is for and who it's for. You get a full design to react to, then I build it, test it on every screen and put it live.</p>
-  <p>Sites start from £750 (A$1,500), and you can add new work yourself.</p>
+  <p>Sites start from £750 (A$1,500).</p>
   <div class="btns"><a class="btn solid" href="mailto:{EMAIL}?subject=Website">Email me about a site <span class="arrow" aria-hidden="true">→</span></a></div></div>
 </div></section>"""
     return page("Websites | Jackson Brocklebank", ("Hand built websites by Jackson Brocklebank: nzgreen.tv for director of photography Chris Kirkham, "
