@@ -110,8 +110,19 @@ precision highp float; varying vec2 vUv; varying vec3 vW; uniform sampler2D uPic
 ${TONE}
 void main(){
   vec3 c = texture2D(uPic, vUv, -.6).rgb;
-  gl_FragColor = vec4(untone(toLin(c)) * (1. + uHot * .05), 1.);
+  // it sits just behind the glass: a little shade under the frame, a little sky across the pane
+  vec2 e = min(vUv, 1. - vUv) * vec2(4.24, 2.72);
+  c *= mix(.80, 1., smoothstep(0., .16, min(e.x, min(e.y, (1. - vUv.y) * 2.72 * .7))));
+  float s = vUv.x * 1.25 + vUv.y * .8;
+  c += vec3(1., .90, .86) * (smoothstep(1.28, 1.30, s) * smoothstep(1.62, 1.50, s) * .07 + smoothstep(1.66, 1.68, s) * smoothstep(1.76, 1.74, s) * .05) * (1. - uHot);
+  gl_FragColor = vec4(untone(toLin(min(c, 1.))) * (1. + uHot * .05), 1.);
 }`;
+
+// the name, painted on the body
+export const INK_F = `
+precision highp float; varying vec2 vUv; uniform sampler2D uPic;
+${TONE}
+void main(){ vec4 c = texture2D(uPic, vUv, -.6); if (c.a < .01) discard; vec3 ink = c.rgb / c.a; gl_FragColor = vec4(untone(toLin(ink)), pow(c.a, mix(.85, 1.7, ink.g))); }`;
 
 export const PLUME_V = `
 uniform vec3 uAt; uniform vec2 uSize; varying vec2 vUv; varying vec3 vW;

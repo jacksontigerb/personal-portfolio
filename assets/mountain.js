@@ -6,7 +6,7 @@
 //  clouds    ray marched at half size against the scene's depth
 //  finish    glow, tone, grain
 import * as THREE from './vendor/three.module.min.js';
-import { TERRAIN_V, TERRAIN_F, OBJ_V, OBJ_F, CARD_V, CARD_F, PLUME_V, PLUME_F, ICE_V, ICE_F, QUAD_V, CLOUD_F, MIX_F, OUT_F, NOISE3_F, SKY_F } from './mountain-shaders.js';
+import { TERRAIN_V, TERRAIN_F, OBJ_V, OBJ_F, CARD_V, CARD_F, INK_F, PLUME_V, PLUME_F, ICE_V, ICE_F, QUAD_V, CLOUD_F, MIX_F, OUT_F, NOISE3_F, SKY_F } from './mountain-shaders.js';
 
 const root = document.querySelector('.mtn');
 const html = document.documentElement;
@@ -205,11 +205,15 @@ async function start() {
     const api = {
       put,
       box: (w, h, d, x, y, z, col, sh = 0.1, rx, ry, rz) => put(new THREE.BoxGeometry(w, h, d), col, sh, M(x, y, z, rx, ry, rz)),
-      soft: (w, h, d, r, x, y, z, col, sh = 0.1) => {                                                     // a rounded box
-        const g = new THREE.BoxGeometry(w, h, d, 8, 8, 8), p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), c = new THREE.Vector3();
+      soft: (w, h, d, r, x, y, z, col, sh = 0.1, taper = 0) => {                                                     // a rounded box
+        const S = 14, C = 6, g = new THREE.BoxGeometry(2, 2, 2, S, S, S), p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), c = new THREE.Vector3();
+        // most of the grid goes to the corners, so they come out truly round
+        const at = (t, size) => { const i = Math.round(((t + 1) / 2) * S), a = size / 2; return i <= C ? -a + (r * i) / C : i >= S - C ? a - (r * (S - i)) / C : 0; };
         for (let i = 0; i < p.count; i++) {
-          v.fromBufferAttribute(p, i); c.set(clamp(v.x, -w / 2 + r, w / 2 - r), clamp(v.y, -h / 2 + r, h / 2 - r), clamp(v.z, -d / 2 + r, d / 2 - r));
-          v.sub(c); if (v.lengthSq() > 1e-9) { v.normalize(); n.setXYZ(i, v.x, v.y, v.z); } v.multiplyScalar(r).add(c); p.setXYZ(i, v.x, v.y, v.z);
+          v.set(at(p.getX(i), w), at(p.getY(i), h), at(p.getZ(i), d));
+          c.set(clamp(v.x, -w / 2 + r, w / 2 - r), clamp(v.y, -h / 2 + r, h / 2 - r), clamp(v.z, -d / 2 + r, d / 2 - r));
+          v.sub(c); if (v.lengthSq() > 1e-9) { v.normalize(); n.setXYZ(i, v.x, v.y, v.z); } v.multiplyScalar(r).add(c);
+          p.setXYZ(i, v.x * (1 - taper * Math.pow(Math.abs(v.y / h) * 2, 2)), v.y, v.z);
         }
         return put(g, col, sh, M(x, y, z));
       },
@@ -224,36 +228,34 @@ async function start() {
     return api;
   }
   const objMat = (o = {}) => new THREE.ShaderMaterial({ uniforms: { ...U, uAlpha: { value: o.alpha || 1 } }, vertexShader: OBJ_V, fragmentShader: OBJ_F, transparent: !!o.alpha, depthWrite: !o.alpha, side: o.alpha ? THREE.DoubleSide : THREE.FrontSide });
-  const solid = objMat(), cable = objMat(), tinted = objMat({ alpha: 0.42 });
+  const solid = objMat(), cable = objMat();
   cable.defines = { CABLE: 1 };
-  const STEEL = '#8d939c', DARK = '#1b1e24', PALE = '#ccd2da', BLUE = '#1f3cff';
+  const STEEL = '#8d939c', DARK = '#1b1e24', PALE = '#ccd2da';
 
   // local axes for everything on the rope: x runs along it, y up, z towards the viewer
   const grip = (b) => b.box(0.62, 0.2, 0.2, 0, 0, 0, DARK, 0.3).box(0.26, 0.34, 0.24, 0, -0.1, 0.06, STEEL, 0.4).cyl(0.1, 0.1, 0.12, -0.2, 0.14, 0, DARK, 0.3, Math.PI / 2).cyl(0.1, 0.1, 0.12, 0.2, 0.14, 0, DARK, 0.3, Math.PI / 2);
-  function gondola() {
-    const b = grip(builder());
-    b.tube([[0, -0.15, 0.1], [0, -0.6, 0.32], [0, -1.1, 0.2], [0, -1.5, 0]], 0.075, STEEL, 0.4);
-    b.box(1.5, 0.09, 0.9, 0, -1.56, 0, DARK);
-    b.soft(2.2, 2.25, 1.9, 0.34, 0, -2.72, 0, '#eceff3', 0.35);
-    b.soft(1.84, 1.12, 1.94, 0.2, 0, -2.42, 0, '#0d1420', 1).soft(2.24, 1.12, 1.5, 0.2, 0, -2.42, 0, '#0d1420', 1);
-    b.box(0.05, 2.0, 1.96, 0, -2.72, 0, '#aab0b9', 0.3);
-    b.box(1.5, 0.05, 0.08, 0, -3.3, 1.0, DARK).box(0.05, 1.05, 0.03, -0.5, -3.2, 1.03, DARK, 0.4).box(0.05, 1.05, 0.03, -0.42, -3.2, 1.03, DARK, 0.4);
-    return [b.geo(), null];
+  // the cabin: the project's picture is its side window, and its name is painted on the body underneath
+  const CW = 4.9, CH = 4.45, CD = 3.1, TOPY = 1.2, WW = 4.24, WH = 2.72, WY = TOPY + 0.4 + WH / 2;
+  const round = (w, h, r) => {
+    const q = new THREE.Shape(), a = w / 2, b = h / 2;
+    q.moveTo(-a + r, -b).lineTo(a - r, -b).absarc(a - r, -b + r, r, -Math.PI / 2, 0).lineTo(a, b - r).absarc(a - r, b - r, r, 0, Math.PI / 2).lineTo(-a + r, b).absarc(-a + r, b - r, r, Math.PI / 2, Math.PI).lineTo(-a, -b + r).absarc(-a + r, -b + r, r, Math.PI, Math.PI * 1.5);
+    return q;
+  };
+  const LIVERY = [{ body: '#f1f2f5', ink: '#0b0c10', soft: '#3d414c' }, { body: '#223f94', ink: '#ffffff', soft: '#dfe6fa' }, { body: '#15171c', ink: '#ffffff', soft: '#d3d6de' }];
+  function cabin(col) {
+    const b = grip(builder()), mid = -TOPY - CH / 2, glass = '#0a0d14';
+    b.tube([[0, -0.12, 0.05], [0, -0.38, 0.2], [0, -0.72, 0.2], [0, -1.0, 0]], 0.1, STEEL, 0.4, 20, 12);
+    b.soft(1.5, 0.16, 0.5, 0.07, 0, -1.02, 0, STEEL, 0.4);
+    for (const x of [-0.55, 0.55]) b.cyl(0.07, 0.07, 0.24, x, -1.12, 0, DARK, 0.3);
+    b.soft(CW, CH, CD, 0.62, 0, mid, 0, col, 0.32, 0.018);
+    b.soft(CW * 0.72, 0.2, CD * 0.72, 0.09, 0, -TOPY - 0.02, 0, '#0c0e13', 0.04);                     // the roof plate
+    b.soft(CW * 0.66, 0.2, CD * 0.7, 0.09, 0, -TOPY - CH + 0.02, 0, DARK, 0.15);               // and the skid
+    // one band of glass right round, the picture sits in the side of it
+    for (const z of [CD / 2 - 0.05, -CD / 2 - 0.03]) b.put(new THREE.ExtrudeGeometry(round(WW + 0.2, WH + 0.2, 0.42), { depth: 0.08, bevelEnabled: false, curveSegments: 14 }), glass, 0.8, new THREE.Matrix4().makeTranslation(0, -WY, z));
+    for (const e of [-1, 1]) b.put(new THREE.ExtrudeGeometry(round(CD - 1.05, WH, 0.36), { depth: 0.05, bevelEnabled: false, curveSegments: 14 }), glass, 0.45, M4(e * (CW / 2 - 0.045), -WY, 0, e * Math.PI / 2));
+    return b.geo();
   }
-  function chair(hood) {
-    const b = grip(builder());
-    b.tube([[0, -0.15, 0.1], [0, -0.7, 0.42], [0, -1.7, 0.42], [0, -2.2, 0.0]], 0.08, STEEL, 0.4);
-    // it travels along x, so the riders face that way and the seat runs across, in z
-    b.tube([[-0.35, -2.15, -1.25], [-0.42, -2.12, 0], [-0.35, -2.15, 1.25]], 0.055, STEEL, 0.4);
-    for (const s of [-1.25, -0.42, 0.42, 1.25]) b.tube([[-0.38, -2.15, s], [-0.3, -2.9, s], [-0.05, -3.12, s], [0.62, -3.05, s]], 0.045, STEEL, 0.4);
-    for (let i = 0; i < 4; i++) { const z = -0.96 + i * 0.64; b.soft(0.16, 0.86, 0.58, 0.07, -0.26, -2.62, z, DARK, 0.12).soft(0.8, 0.15, 0.58, 0.07, 0.24, -3.0, z, DARK, 0.12); }
-    b.tube([[-0.2, -2.3, 1.3], [0.55, -2.45, 1.3], [0.78, -2.62, 1.3], [0.78, -2.62, -1.3], [0.55, -2.45, -1.3], [-0.2, -2.3, -1.3]], 0.04, STEEL, 0.4, 40);
-    b.tube([[0.78, -2.62, 0.5], [0.86, -3.2, 0.5], [0.95, -3.72, 0.5], [0.95, -3.72, 1.0]], 0.035, STEEL, 0.4).tube([[0.78, -2.62, -0.5], [0.86, -3.2, -0.5], [0.95, -3.72, -0.5], [0.95, -3.72, -1.0]], 0.035, STEEL, 0.4);
-    if (!hood) return [b.geo(), null];
-    const h = builder();
-    h.put(new THREE.CylinderGeometry(1.12, 1.12, 2.75, 28, 1, true, 1.2, 2.3).rotateX(Math.PI / 2), BLUE, 1, new THREE.Matrix4().makeTranslation(-0.1, -2.98, 0));
-    return [b.geo(), h.geo()];
-  }
+  const M4 = (x, y, z, ry) => new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z);
   function tower(gap) {                                     // stands between the two ropes, y 0 at the rope
     const b = builder(), z = -gap / 2;
     b.put(new THREE.CylinderGeometry(0.42, 0.95, 60, 24), PALE, 0.25, new THREE.Matrix4().makeTranslation(0, -30.6, z));
@@ -270,45 +272,37 @@ async function start() {
     return b.geo();
   }
 
-  const TOPY = 1.18, CW = 4.7, PH = CW * 0.7, LH = 1.0, CH = PH + LH;       // a card: the picture and its label
-  function hanger() {
-    const b = grip(builder());
-    b.tube([[0, -0.15, 0.08], [0, -0.38, 0.22], [0, -0.7, 0.18], [0, -0.95, 0]], 0.07, STEEL, 0.4);
-    b.box(CW * 0.72, 0.08, 0.1, 0, -0.98, 0, DARK, 0.3);
-    for (const s of [-1, 1]) b.box(0.045, 0.22, 0.045, s * CW * 0.34, -1.08, 0, STEEL, 0.4);
-    b.box(CW + 0.03, CH + 0.03, 0.12, 0, -TOPY - CH / 2, -0.07, '#f3f4f6', 0.1);
-    return b.geo();
-  }
-  function cardTexture(c) {
-    const W = 1024, S = W / CW, H = Math.round(CH * S), ph = Math.round(PH * S), cv = document.createElement('canvas');
+  const TH = 1.02;                                             // the strip of body the name is painted on
+  function lettering(c, L) {
+    const W = 1024, S = W / WW, H = Math.round(TH * S), cv = document.createElement('canvas'), g = cv.getContext('2d');
     cv.width = W; cv.height = H;
-    const g = cv.getContext('2d'), t = new THREE.CanvasTexture(cv);
-    t.colorSpace = THREE.NoColorSpace; t.anisotropy = aniso; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
-    const draw = (im) => {
-      g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-      g.fillStyle = c.bg || '#dfe4ea'; g.fillRect(0, 0, W, ph);
-      if (im) {
-        const [ox, oy] = c.op.split(' ').map((v) => parseFloat(v) / 100), iw = im.naturalWidth, ih = im.naturalHeight;
-        const k = c.bg ? Math.min(W / iw, ph / ih) : Math.max(W / iw, ph / ih);
-        g.save(); g.beginPath(); g.rect(0, 0, W, ph); g.clip();
-        g.drawImage(im, (W - iw * k) * ox, (ph - ih * k) * oy, iw * k, ih * k);
-        g.restore();
-      }
-      g.fillStyle = '#0b0c10'; g.textBaseline = 'alphabetic';
-      g.font = '700 68px Archivo, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '-1.2px';
-      g.fillText(c.title, 40, ph + 94);
-      g.font = '400 47px Archivo, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '-0.4px';
-      g.fillStyle = '#4c505b'; g.fillText(c.line, 40, ph + 164);
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = L.ink; g.font = '700 90px Archivo, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '-2.4px';
+    g.fillText(c.title, 14, 104);
+    g.fillStyle = L.soft; g.font = '500 55px Archivo, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '-0.7px';
+    g.fillText(c.line, 16, 186);
+    const t = texture(cv);
+    t.premultiplyAlpha = true;
+    return t;
+  }
+  function texture(cv) { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.NoColorSpace; t.anisotropy = aniso; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; }
+  function windowTexture(c) {
+    const W = 1024, H = Math.round((W * WH) / WW), cv = document.createElement('canvas'), g = cv.getContext('2d');
+    cv.width = W; cv.height = H;
+    g.fillStyle = c.bg || '#10141c'; g.fillRect(0, 0, W, H);
+    const t = texture(cv);
+    image(c.img).then((im) => {
+      const [ox, oy] = c.op.split(' ').map((v) => parseFloat(v) / 100), iw = im.naturalWidth, ih = im.naturalHeight;
+      const k = c.bg ? Math.min(W / iw, H / ih) : Math.max(W / iw, H / ih);
+      g.drawImage(im, (W - iw * k) * ox, (H - ih * k) * oy, iw * k, ih * k);
       t.needsUpdate = true;
-    };
-    draw();
-    image(c.img).then(draw, () => {});
+    }, () => {});
     return t;
   }
 
-  const GAP = 11, SPACE = 5.7;
-  const hangGeo = hanger(), towerGeo = tower(GAP), quad = new THREE.PlaneGeometry(CW, CH);
-  const KINDS = [gondola, () => chair(true), () => chair(false)];
+  const GAP = 12, SPACE = 6.1;
+  const towerGeo = tower(GAP), strip = new THREE.PlaneGeometry(WW, TH), pane = new THREE.ShapeGeometry(round(WW, WH, 0.34), 12);
+  { const p = pane.attributes.position, u = pane.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / WW + 0.5, p.getY(i) / WH + 0.5); }
   const lifts = PEAKS.map((P, k) => {
     const g = new THREE.Group(), cs = cardsIn[k];
     g.visible = false; g.matrixAutoUpdate = true;
@@ -317,23 +311,25 @@ async function start() {
     const rope = (z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, LEN * 2, 8, 60).rotateZ(Math.PI / 2), cable); m.geometry.setAttribute('aCol', new THREE.Float32BufferAttribute(new Float32Array(m.geometry.attributes.position.count * 4).map((_, i) => (i % 4 === 3 ? 0.2 : 0.02)), 4)); m.position.z = z; g.add(m); };
     rope(0); rope(-GAP);
     const towers = [-1, 0, 1, 2, 3, 4].map((i) => { const m = new THREE.Mesh(towerGeo, solid); g.add(m); m.userData.x = i * 32; return m; });
-    const [ga, gb] = KINDS[k]();
-    const unit = () => { const u = new THREE.Group(); u.add(new THREE.Mesh(ga, solid)); if (gb) { const h = new THREE.Mesh(gb, tinted); h.renderOrder = 6; u.add(h); } g.add(u); return u; };
-    const back = Array.from({ length: 9 }, unit);              // the way down, on the far rope
-    const ahead = Array.from({ length: 7 }, unit), behind = Array.from({ length: 3 }, unit);
+    const shell = cabin(LIVERY[k].body);
+    const unit = () => { const u = new THREE.Group(); u.add(new THREE.Mesh(shell, solid)); g.add(u); return u; };
+    const back = Array.from({ length: 7 }, unit);              // the way down, on the far rope
+    const ahead = Array.from({ length: 6 }, unit), behind = Array.from({ length: 3 }, unit);
     const panels = cs.map((c) => {
-      const u = new THREE.Group(), m = new THREE.Mesh(quad, new THREE.ShaderMaterial({ uniforms: { ...U, uPic: { value: null }, uHot: { value: 0 } }, vertexShader: CARD_V, fragmentShader: CARD_F }));
-      m.position.set(0, -TOPY - CH / 2, 0.01);
-      u.add(new THREE.Mesh(hangGeo, solid), m);
+      const u = new THREE.Group(), m = new THREE.Mesh(pane, new THREE.ShaderMaterial({ uniforms: { ...U, uPic: { value: null }, uHot: { value: 0 } }, vertexShader: CARD_V, fragmentShader: CARD_F }));
+      const t = new THREE.Mesh(strip, new THREE.ShaderMaterial({ uniforms: { uPic: { value: null } }, vertexShader: CARD_V, fragmentShader: INK_F, transparent: true, depthWrite: false }));
+      m.position.set(0, -WY, CD / 2 + 0.058);
+      t.position.set(0, -WY - WH / 2 - 0.12 - TH / 2, CD / 2 + 0.012); t.renderOrder = 4;
+      u.add(new THREE.Mesh(shell, solid), m, t);
       g.add(u);
-      const o = { c, u, m, hot: 0, want: 0 };
+      const o = { c, u, m, t, hot: 0, want: 0 };
       c.a.addEventListener('pointerenter', () => { o.want = 1; }); c.a.addEventListener('pointerleave', () => { o.want = 0; });
       c.a.addEventListener('focus', () => { o.want = 1; if (c.a.matches(':focus-visible')) toStop(k); }); c.a.addEventListener('blur', () => { o.want = 0; });
       return o;
     });
     return { k, g, towers, back, ahead, behind, panels, n: cs.length, loaded: false, s: 0 };
   });
-  const loadCards = (L) => { if (!L || L.loaded) return; L.loaded = true; L.panels.forEach((p) => { p.m.material.uniforms.uPic.value = cardTexture(p.c); }); };
+  const loadCards = (L) => { if (!L || L.loaded) return; L.loaded = true; L.panels.forEach((p) => { p.m.material.uniforms.uPic.value = windowTexture(p.c); p.t.material.uniforms.uPic.value = lettering(p.c, LIVERY[L.k]); }); };
 
   // ice in the air near the camera
   const ice = (() => {
@@ -412,7 +408,7 @@ async function start() {
       aim(o, P, tall ? 0.12 : 0.3, tall ? 0.42 : 0.56);
       // the rope: rising left to right and away from the camera, towards the top
       const L = lifts[k], f3 = new THREE.Vector3(Math.sin(o.yaw), 0, -Math.cos(o.yaw)), r3 = new THREE.Vector3(Math.cos(o.yaw), 0, Math.sin(o.yaw));
-      const D = tall ? 17 : 22.5 + (L.n > 3 ? 4 : 0), tv = Math.tan((camera.fov * Math.PI) / 360);
+      const D = tall ? 19.5 : 25 + (L.n > 3 ? 4.5 : 0), tv = Math.tan((camera.fov * Math.PI) / 360);
       const at = o.p.clone().addScaledVector(f3, D).addScaledVector(r3, (tall ? 0.09 : 0) * D * tv * camera.aspect);
       at.y += D * (Math.tan(o.pitch) + (tall ? 0.02 : 0.05) * tv);
       const yaw = tall ? 0.22 : L.n > 3 ? 0.2 : 0.27, dir = r3.clone().multiplyScalar(Math.cos(yaw)).addScaledVector(f3, Math.sin(yaw));
@@ -468,7 +464,7 @@ async function start() {
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now; clock += dt;
-    if (rise < 1) rise = Math.min(1, rise + dt / 4.6);
+    if (rise < 1) rise = Math.min(1, rise + (dt / 4.6) * (target() > 0.08 ? 5 : 1));
     let goal = target();
     if (calm) goal = goal < stops[0].a - FLY / 2 ? 0 : goal > stops[2].b + 0.4 ? END : (() => { const k = stops.findIndex((q1) => goal < q1.b + FLY / 2); return clamp(goal, stops[k < 0 ? 2 : k].a, stops[k < 0 ? 2 : k].b); })();
     s = calm ? goal : s + (goal - s) * (1 - Math.exp(-dt * 5.5));
@@ -502,8 +498,8 @@ async function start() {
     U.uTop.value = 298 * Math.max(0, 1 - inn[0]) + inn[1] / Math.max(1, inn[0]);
     inv.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
 
-    // the sun climbs with the scroll
-    const day = s < stops[0].a ? lerp(0.115, 0.2, clamp(s / stops[0].a)) : lerp(0.2, 0.46, clamp((s - stops[0].a) / (stops[2].b - stops[0].a)));
+    // it stays at the same low, warm light the whole way
+    const day = 0.118;
     light(lerp(-0.035, day, ease(clamp(rise * 1.25 - 0.25))));
 
     // the lifts
@@ -528,19 +524,19 @@ async function start() {
         set(p.u, x + L.idx(j) * SPACE, 0, j);
         p.hot += (p.want - p.hot) * (1 - Math.exp(-dt * 9));
         p.m.material.uniforms.uHot.value = p.hot;
-        p.u.position.z = p.hot * 0.5;
+        p.u.position.z = p.hot * 0.35;
       });
-      L.ahead.forEach((u, j) => set(u, x + (half + 1.35) * SPACE + j * 8.5, 0, j + 3));
-      L.behind.forEach((u, j) => set(u, x - (half + 1.35) * SPACE - j * 8.5, 0, j + 11));
-      const M = L.back.length * 14, dr = (((-x * 1.0 - clock * 0.7 * still) % M) + M) % M;
-      L.back.forEach((u, j) => { set(u, ((j * 14 + dr) % M) - 40, -GAP, j + 20); u.scale.x = L.k ? -1 : 1; });
+      L.ahead.forEach((u, j) => set(u, x + (half + 1.35) * SPACE + j * 9.5, 0, j + 3));
+      L.behind.forEach((u, j) => set(u, x - (half + 1.35) * SPACE - j * 9.5, 0, j + 11));
+      const M = L.back.length * 19, dr = (((-x * 1.0 - clock * 0.7 * still) % M) + M) % M;
+      L.back.forEach((u, j) => { set(u, ((j * 19 + dr) % M) - 52, -GAP, j + 20); });
       // the real links sit exactly over the drawn cards
       L.g.updateMatrixWorld(true);
       const live = near1 > 0.8 && gone < 0.25 && rise > 0.6;
       L.panels.forEach((p) => {
         let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
         for (const [a, b] of corner) {
-          q.set((a * CW) / 2, -TOPY - b * CH, 0).applyMatrix4(p.u.matrixWorld).project(camera);
+          q.set((a * CW) / 2, -TOPY - b * CH, CD / 2).applyMatrix4(p.u.matrixWorld).project(camera);
           const X = (q.x + 1) * 0.5 * w, Y = (1 - q.y) * 0.5 * h;
           x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y);
         }
