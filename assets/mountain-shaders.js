@@ -13,8 +13,19 @@ float reach(float y){ return smoothstep(-.012, .05, uElev + (y - 372.) * .0011);
 vec3 haze(vec3 c, float dist, vec3 dir, float y){
   float low = exp(-max(y - uTop, 0.) * .012);
   float f = 1. - exp(-dist * (.00026 + .00034 * low));
-  vec3 a = mix(uHor, sky(vec3(dir.x, .06, dir.z)), .3);
+  vec3 a = mix(mix(uHor, sky(vec3(dir.x, .06, dir.z)), .3), uAmb * .9, .38);
   return mix(c, a, clamp(f, 0., .93));
+}`;
+
+// what paint and glass see: the sky, a line of ridges, the cloud below, and the low sun behind you
+const ENV = `
+vec3 env(vec3 r){
+  float az = atan(r.x, r.z), ridge = .03 + .13 * texture2D(uN, vec2(az * .16, .13)).r + .03 * texture2D(uN, vec2(az * .9, .4)).g;
+  vec3 up = sky(r) + uSunCol * (pow(max(dot(r, uSun), 0.), 5.) * .16 + pow(max(dot(r, uSun), 0.), 60.) * .5);
+  vec3 land = mix(uAmb * .42, uSunCol * .20 + uAmb * .25, texture2D(uN, vec2(az * .7, r.y * 1.4)).b);
+  vec3 sea = mix(uMid * .34 + uAmb * .22, uAmb * .40, smoothstep(-.05, -.7, r.y));
+  vec3 c = mix(land, up, smoothstep(ridge - .012, ridge + .012, r.y));
+  return mix(c, sea, smoothstep(.01, -.05, r.y));
 }`;
 
 export const TERRAIN_V = `
@@ -22,7 +33,7 @@ varying vec3 vW; varying vec2 vT; uniform vec4 uBox;
 void main(){ vW = position; vT = (position.xz - uBox.xy) * uBox.zw; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
 export const TERRAIN_F = `
 precision highp float;
-varying vec3 vW; varying vec2 vT; uniform sampler2D uMap; uniform float uNear;
+varying vec3 vW; varying vec2 vT; uniform sampler2D uMap; uniform float uNear; uniform vec4 uCast[14];
 ${SKY}${LIGHT}
 void main(){
   vec4 b = texture2D(uMap, vT);
@@ -50,7 +61,7 @@ void main(){
   float hold = N.y + (n1.r - .5) * .34 + (n2.g - .5) * .20 + (n3.b - .55) * .42 * steep + (n4.r - .5) * .16 * close - (1. - ao) * .06;
   float snow = smoothstep(.40, .50, hold);
   float strata = texture2D(uN, vec2(vW.y * .055 + n1.r * .5, .37)).g;
-  vec3 rock = mix(vec3(.060, .058, .064), vec3(.155, .140, .132), strata * .7 + n4.g * .4);
+  vec3 rock = mix(vec3(.040, .044, .056), vec3(.098, .096, .106), strata * .7 + n4.g * .4);
   snow = max(snow, smoothstep(.56, .80, n4.b * .6 + n3.g * .55) * .55 * step(.0, hold));       // dusting caught on ledges
   vec3 alb = mix(rock, vec3(.90, .925, .955), snow);
   // birch and fir below the tree line, mostly under snow
@@ -58,14 +69,19 @@ void main(){
   float dots = mix(.62, smoothstep(.36, .62, textureLod(uN, vW.xz * .36, clamp(log2(dist * .012), 0., 6.)).g), smoothstep(520., 160., dist));
   alb = mix(alb, vec3(.075, .095, .105), tree * dots * .82 * uNear);
 
-  float ndl = dot(Nd, uSun), soft = mix(max(ndl, 0.), clamp((ndl + .18) / 1.18, 0., 1.), snow * .55);
+  float ndl = dot(Nd, uSun), soft = mix(max(ndl, 0.), clamp((ndl + .18) / 1.18, 0., 1.), snow * .22);
   float vis = smoothstep(-.035, .045, max(uElev, .02) + .02 - hz) * reach(vW.y);
+  if (uNear > .5) for (int i = 0; i < 14; i++){
+    vec3 d = vW - uCast[i].xyz; float a = -dot(d, uSun);
+    vec3 r = d + uSun * a; r.y *= 1.1;
+    float k = uCast[i].w; vis *= 1. - min(k * 2., .9) * step(0., a) * smoothstep(2.6 * k + a * .010, max(1.9 * k - a * .004, 0.), length(r));
+  }
   float open = ao * ao;
   vec3 up = uAmb * (.62 + .38 * Nd.y) * mix(.22, 1., open);
-  vec3 bounce = (uSunCol * .055 + uHor * .13) * (1. - .55 * Nd.y) * ao * (.5 + .5 * reach(vW.y));
+  vec3 bounce = (uSunCol * .035 + uHor * .05) * (1. - .55 * Nd.y) * ao * (.5 + .5 * reach(vW.y));
   vec3 col = alb * (uSunCol * soft * vis * .60 + up * .56 + bounce);
   // light carried inside the snow along the edge of a shadow, and the shine of wind crust
-  col += snow * uSunCol * vec3(1., .42, .30) * .045 * vis * (1. - vis) * 4. * ao;
+  col += snow * uSunCol * vec3(1., .42, .30) * .02 * vis * (1. - vis) * 4. * ao;
   vec3 H = normalize(uSun + V);
   col += snow * uSunCol * pow(max(dot(Nd, H), 0.), 22.) * .10 * vis;
   if (close > .3 && dist < 260.){ float gl = textureLod(uN, vW.xz * 1.7 + V.xz * .6, 0.).a * textureLod(uN, vW.xz * 2.3 - V.xy * .5, 0.).a;
@@ -76,53 +92,126 @@ void main(){
 export const OBJ_V = `
 attribute vec4 aCol; varying vec4 vC; varying vec3 vN, vW;
 void main(){
-  vec4 p = modelMatrix * vec4(position, 1.); vN = mat3(modelMatrix) * normal;
+  mat4 M = modelMatrix;
+#ifdef USE_INSTANCING
+  M = M * instanceMatrix;
+#endif
+  vec4 p = M * vec4(position, 1.); vN = mat3(M) * normal;
 #ifdef CABLE
   p.xyz += normalize(vN) * max(0., distance(p.xyz, cameraPosition) * .00075 - .042);      // never thinner than a pixel or so
 #endif
   vW = p.xyz; vC = aCol; gl_Position = projectionMatrix * viewMatrix * p; }`;
 export const OBJ_F = `
 precision highp float; varying vec4 vC; varying vec3 vN, vW; uniform float uAlpha;
-${SKY}${LIGHT}
+${SKY}${LIGHT}${ENV}
 void main(){
   vec3 N = normalize(vN), V = uCam - vW; float dist = length(V); V /= dist;
+  if (vC.a > 1.5){ gl_FragColor = vec4(haze(vC.rgb * 2.6, dist * .5, -V, vW.y), 1.); return; }
   if (uAlpha < 1. && dot(N, V) < 0.) N = -N;
-  vec3 key = normalize(uSun + vec3(-.1, .25, .25));
+  vec3 key = normalize(uSun + vec3(-.1, .25, .25)), lamp = mix(uSunCol, vec3(dot(uSunCol, vec3(.4))), .5);
   float ndl = max(dot(N, key), 0.);
-  vec3 col = vC.rgb * (uSunCol * ndl * .60 + mix(uAmb, vec3(dot(uAmb, vec3(.33))), .45) * (.60 + .30 * N.y) + uHor * .22 * (1. - N.y) * .5);
+  vec3 col = vC.rgb * (lamp * ndl * .60 + mix(uAmb, vec3(dot(uAmb, vec3(.33))), .45) * (.60 + .30 * N.y) + uHor * .10 * (1. - N.y) * .5);
   float F = pow(1. - max(dot(N, V), 0.), 4.);
-  vec3 R = reflect(-V, N), s = R.y > 0. ? sky(R) : mix(uHor, uAmb, .35) * .8;
-  col = mix(col, s, vC.a * (.10 + .75 * F));
+  vec3 s = env(reflect(-V, N));
+  col = mix(col, s, vC.a * (.14 + .72 * F));
   col += uSunCol * pow(max(dot(N, normalize(key + V)), 0.), 60.) * vC.a * .9;
   float a = uAlpha < 1. ? mix(uAlpha, .92, F) : 1.;
   gl_FragColor = vec4(haze(col, dist * .5, -V, vW.y), a);
 }`;
 
 // the cards keep their own colours: the finish is undone here so the picture comes out as it went in
-export const CARD_V = `varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 p = modelMatrix * vec4(position, 1.); vW = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`;
 const TONE = `
 vec3 tone(vec3 x){ x = max(x, 0.) * .78; return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
 vec3 untone(vec3 y){ y = min(y, .945); vec3 a = 2.51 - 2.43 * y, b = .03 - .59 * y, c = -.14 * y; return (-b + sqrt(max(b * b - 4. * a * c, 0.))) / (2. * a) / .78; }
 vec3 toLin(vec3 c){ return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
 vec3 toS(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1. / 2.4)) - .055, step(.0031308, c)); }`;
-export const CARD_F = `
-precision highp float; varying vec2 vUv; varying vec3 vW; uniform sampler2D uPic; uniform float uHot;
-${TONE}
+// The cabin. One curved skin: a band of dark glass right round it, painted panels above and below. On a project's
+// cabin the picture is the side window and the name is on the panel under it. Object space: x along the rope, z to you.
+export const CABIN_V = `
+varying vec3 vO, vN, vNo, vW, vR; varying float vId;
 void main(){
-  vec3 c = texture2D(uPic, vUv, -.6).rgb;
-  // it sits just behind the glass: a little shade under the frame, a little sky across the pane
-  vec2 e = min(vUv, 1. - vUv) * vec2(4.24, 2.72);
-  c *= mix(.80, 1., smoothstep(0., .16, min(e.x, min(e.y, (1. - vUv.y) * 2.72 * .7))));
-  float s = vUv.x * 1.25 + vUv.y * .8;
-  c += vec3(1., .90, .86) * (smoothstep(1.28, 1.30, s) * smoothstep(1.62, 1.50, s) * .07 + smoothstep(1.66, 1.68, s) * smoothstep(1.76, 1.74, s) * .05) * (1. - uHot);
-  gl_FragColor = vec4(untone(toLin(min(c, 1.))) * (1. + uHot * .05), 1.);
+  mat4 M = modelMatrix; vId = 0.;
+#ifdef USE_INSTANCING
+  M = M * instanceMatrix; vId = float(gl_InstanceID) + 1.;
+#endif
+  vec4 p = M * vec4(position, 1.); vO = position; vNo = normal; vW = p.xyz; vN = mat3(M) * normal;
+  vR = transpose(mat3(M)) * (p.xyz - cameraPosition);
+  gl_Position = projectionMatrix * viewMatrix * p;
 }`;
+export const CABIN_F = `
+precision highp float;
+varying vec3 vO, vN, vNo, vW, vR; varying float vId;
+uniform sampler2D uPic, uTxt; uniform float uLit, uHot, uSeed, uMid0; uniform vec4 uWin;
+${SKY}${LIGHT}${ENV}${TONE}
+float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+float aa(float d){ float w = fwidth(d) * .75 + 1e-4; return smoothstep(w, -w, d); }
+float h1(float n){ return fract(sin(n * 91.7) * 4375.5); }
+void main(){
+  vec3 N = normalize(vN), No = normalize(vNo), V = uCam - vW; float dist = length(V); V /= dist;
+  float y = vO.y - uMid0, front = step(0., vO.z) * smoothstep(.45, .65, No.z), id = uSeed * 7.3 + vId * 3.1;
+  float cy = uWin.z - uMid0;                                                     // the middle of the glass
+  // where the glass is: a band all the way round, a touch deeper than the picture
+  float band = abs(y - cy) - (uWin.y * .5 + .13);
+  float glass = aa(band), lip = aa(abs(band) - .022);
+  float sideDoor = aa(abs(vO.z) - .018) * smoothstep(.6, .8, abs(No.x));
+  // paint: pearl white, darker sill, a seam where the panels meet
+  vec3 key = normalize(uSun + vec3(-.05, .12, .15));
+  vec3 lamp = mix(uSunCol, vec3(dot(uSunCol, vec3(.4))), .55), fill = mix(uAmb, vec3(dot(uAmb, vec3(.33))), .6) * vec3(1.12, 1.10, .98);
+  float ndl = max(dot(N, key), 0.), F = pow(1. - max(dot(N, V), 0.), 5.);
+  float under = smoothstep(-2.25, -1.2, y) * .45 + .55, eave = 1. - .25 * smoothstep(.0, .5, y - cy - uWin.y * .5) ;
+  vec3 paint = mix(vec3(.84, .82, .82), vec3(.055, .058, .068), aa(y + 2.02));     // black sill
+  paint = mix(paint, vec3(.055, .058, .068), aa(1.78 - y));                          // black roof
+  float seam = aa(abs(y - 1.78) - .012) + aa(abs(y + 2.02) - .012);
+  vec3 col = paint * (lamp * ndl * .46 + fill * (1.35 + .3 * N.y) + uHor * .05 * (1. - .5 * N.y) + uMid * .10) * under * eave;
+  col = mix(col, env(reflect(-V, N)), .045 + .60 * F);
+  col += uSunCol * pow(max(dot(N, normalize(key + V)), 0.), 240.) * 1.6;
+  col *= 1. - .6 * clamp(seam + sideDoor * (1. - glass), 0., 1.);
 
-// the name, painted on the body
-export const INK_F = `
-precision highp float; varying vec2 vUv; uniform sampler2D uPic;
-${TONE}
-void main(){ vec4 c = texture2D(uPic, vUv, -.6); if (c.a < .01) discard; vec3 ink = c.rgb / c.a; gl_FragColor = vec4(untone(toLin(ink)), pow(c.a, mix(.85, 1.7, ink.g))); }`;
+  // the name
+  vec2 tu = vec2(vO.x / uWin.x + .5, (y - (cy - uWin.y * .5 - .20 - uWin.w)) / uWin.w);
+  if (uLit > .001 && front > 0. && tu.x > 0. && tu.x < 1. && tu.y > 0. && tu.y < 1.){
+    vec4 t = texture2D(uTxt, tu, -.7); float a = pow(t.a, .85) * uLit * front;
+    col = mix(col, untone(toLin(t.rgb / max(t.a, .01))), a);
+  }
+
+  if (glass > 0.){
+    // look in: the far windows, the seats, whoever is riding, and a warm light in the ceiling
+    vec3 rd = normalize(vR), ro = vec3(vO.x, y, vO.z), hb = vec3(2.32, 2.05, 1.6);
+    vec3 tt = (sign(rd) * hb - ro) / (rd + vec3(1e-5)); float te = min(tt.x, min(tt.y, tt.z)); vec3 e = ro + rd * te;
+    float through = smoothstep(.02, -.02, abs(e.y - cy) - uWin.y * .5) * (1. - smoothstep(2.05, 2.15, abs(e.x)) * smoothstep(1.3, 1.4, abs(e.z)));
+    vec3 inside = mix(uAmb * .10 + vec3(.05, .025, .015), mix(uAmb * .34 + uSunCol * .03, uMid * .52, smoothstep(-.6, 1.3, e.y + rd.y * 2.)), through);
+    inside += vec3(1., .52, .22) * .55 * smoothstep(1.2, 2.05, e.y);
+    float tp = (-.35 - ro.z) / (rd.z + 1e-5);
+    if (tp > 0. && tp < te){
+      vec2 p = (ro + rd * tp).xy;
+      for (int i = 0; i < 4; i++){
+        float f = float(i), on = step(.36, h1(id + f * 1.7)), px = -1.5 + f * 1.0 + (h1(id + f) - .5) * .25, hy = .06 + h1(id * 1.3 + f) * .22;
+        float d = min(length((p - vec2(px, hy)) * vec2(1., .9)) - .25, box(p - vec2(px, hy - .98), vec2(.40, .72), .30));
+        vec3 coat = mix(vec3(.20, .035, .03), vec3(.03, .05, .13), step(.5, h1(id + f * 4.1))); coat = mix(coat, vec3(.24, .15, .04), step(.78, h1(id + f * 2.9)));
+        coat = mix(coat, vec3(.03), step(-.21, p.y - hy) * .6);
+        inside = mix(inside, coat * (uSunCol * .28 + uAmb * .6), aa(d) * on);
+      }
+    }
+    if (e.y < -.9) inside *= .6;
+    float Fg = .05 + .85 * F;
+    vec3 g = mix(inside * vec3(.74, .72, .76), env(reflect(-V, N)), Fg) + uSunCol * pow(max(dot(N, normalize(key + V)), 0.), 400.) * 3.;
+    g = mix(g, vec3(.012), clamp(lip + sideDoor, 0., 1.) * .9);
+    // the picture, set flush in the glass with a black edge
+    float pw = box(vec2(vO.x, y - cy), uWin.xy * .5, .30);
+    if (uLit > .001 && front > 0.){
+      vec2 uv = vec2(vO.x, y - cy) / uWin.xy + .5;
+      vec3 c = texture2D(uPic, clamp(uv, 0., 1.), -.6).rgb;
+      c *= mix(.80, 1., smoothstep(0., -.14, pw));
+      float sh = uv.x * 1.25 + uv.y * .8;
+      c += vec3(1., .80, .70) * (smoothstep(1.28, 1.31, sh) * smoothstep(1.64, 1.48, sh) * .07 + smoothstep(1.67, 1.69, sh) * smoothstep(1.78, 1.75, sh) * .05) * (1. - uHot);
+      vec3 pic = untone(toLin(min(c, 1.))) * (1. + uHot * .06);
+      g = mix(g, vec3(.012, .012, .016), aa(pw - .085) * uLit * front);
+      g = mix(g, pic, aa(pw) * uLit * front);
+    }
+    col = mix(col, g, glass);
+  }
+  gl_FragColor = vec4(haze(col, dist * .5, -V, vW.y), 1.);
+}`;
 
 export const PLUME_V = `
 uniform vec3 uAt; uniform vec2 uSize; varying vec2 vUv; varying vec3 vW;

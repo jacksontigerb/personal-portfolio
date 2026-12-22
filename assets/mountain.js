@@ -6,7 +6,7 @@
 //  clouds    ray marched at half size against the scene's depth
 //  finish    glow, tone, grain
 import * as THREE from './vendor/three.module.min.js';
-import { TERRAIN_V, TERRAIN_F, OBJ_V, OBJ_F, CARD_V, CARD_F, INK_F, PLUME_V, PLUME_F, ICE_V, ICE_F, QUAD_V, CLOUD_F, MIX_F, OUT_F, NOISE3_F, SKY_F } from './mountain-shaders.js';
+import { TERRAIN_V, TERRAIN_F, OBJ_V, OBJ_F, CABIN_V, CABIN_F, PLUME_V, PLUME_F, ICE_V, ICE_F, QUAD_V, CLOUD_F, MIX_F, OUT_F, NOISE3_F, SKY_F } from './mountain-shaders.js';
 
 const root = document.querySelector('.mtn');
 const html = document.documentElement;
@@ -116,7 +116,7 @@ async function start() {
   const U = {
     uTime: { value: 0 }, uElev: { value: 0.12 }, uSun: { value: new THREE.Vector3() }, uSunCol: { value: new THREE.Color() },
     uZen: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() },
-    uTop: { value: 298 }, uN: { value: noise2 }, uCam: { value: new THREE.Vector3() }, uExpo: { value: 1 },
+    uTop: { value: 298 }, uN: { value: noise2 }, uCam: { value: new THREE.Vector3() }, uExpo: { value: 1 }, uCast: { value: Array.from({ length: 14 }, () => new THREE.Vector4()) },
   };
   // the light at four heights of the sun (radians): first light, sunrise, morning, clear day
   // sky colours are given as they should look on screen, so the finish is undone for them here
@@ -124,10 +124,9 @@ async function start() {
   const undo = (y) => { y = Math.min(y, 0.94); const a = 2.51 - 2.43 * y, b = 0.03 - 0.59 * y, c = -0.14 * y; return (-b + Math.sqrt(Math.max(b * b - 4 * a * c, 0))) / (2 * a) / 0.78; };
   const K = (h) => { const c = C(h); return c.setRGB(undo(c.r), undo(c.g), undo(c.b)); };
   const DAY = [
-    { e: -0.03, sun: C('#ff7d50'), k: 2.6, zen: K('#a6bfdf'), mid: K('#e6cfd0'), hor: K('#a7b9d4'), amb: C('#6789c0'), a: 0.80 },
-    { e: 0.10, sun: C('#ff9d5c'), k: 3.9, zen: K('#9cc4e6'), mid: K('#f7e0cf'), hor: K('#b9cbe2'), amb: C('#628ecb'), a: 0.80 },
-    { e: 0.26, sun: C('#ffcf9e'), k: 3.4, zen: K('#97c3ee'), mid: K('#efe6e2'), hor: K('#d3dfee'), amb: C('#6f9be0'), a: 0.86 },
-    { e: 0.48, sun: C('#ffeedb'), k: 3.2, zen: K('#8fc0f0'), mid: K('#d3e7f8'), hor: K('#e0ebf5'), amb: C('#75a4e6'), a: 0.9 },
+    { e: -0.03, sun: C('#ff5a34'), k: 2.6, zen: K('#8e9bb8'), mid: K('#dd9a8a'), hor: K('#b0707a'), amb: C('#5f6fae'), a: 0.80 },
+    { e: 0.095, sun: C('#ff8450'), k: 4.5, zen: K('#b7a3ab'), mid: K('#f4a176'), hor: K('#e0644a'), amb: C('#4c84b4'), a: 0.92 },
+    { e: 0.30, sun: C('#ff8a4e'), k: 4.4, zen: K('#c0adb2'), mid: K('#f9b48c'), hor: K('#ec7f60'), amb: C('#5a80be'), a: 0.92 },
   ];
   function light(e) {
     let i = 0;
@@ -192,7 +191,7 @@ async function start() {
 
   // ------------------------------------------------------------------ the lifts
   // small helper: boxes and tubes gathered into one mesh, each part with a colour and a shine
-  function builder() {
+  function builder(lo) {
     const P = [], N = [], K = [];
     const put = (geo, col, shine, m) => {
       const g = geo.index ? geo.toNonIndexed() : geo;
@@ -206,7 +205,7 @@ async function start() {
       put,
       box: (w, h, d, x, y, z, col, sh = 0.1, rx, ry, rz) => put(new THREE.BoxGeometry(w, h, d), col, sh, M(x, y, z, rx, ry, rz)),
       soft: (w, h, d, r, x, y, z, col, sh = 0.1, taper = 0) => {                                                     // a rounded box
-        const S = 14, C = 6, g = new THREE.BoxGeometry(2, 2, 2, S, S, S), p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), c = new THREE.Vector3();
+        const S = lo ? 5 : 14, C = lo ? 2 : 6, g = new THREE.BoxGeometry(2, 2, 2, S, S, S), p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), c = new THREE.Vector3();
         // most of the grid goes to the corners, so they come out truly round
         const at = (t, size) => { const i = Math.round(((t + 1) / 2) * S), a = size / 2; return i <= C ? -a + (r * i) / C : i >= S - C ? a - (r * (S - i)) / C : 0; };
         for (let i = 0; i < p.count; i++) {
@@ -217,8 +216,8 @@ async function start() {
         }
         return put(g, col, sh, M(x, y, z));
       },
-      tube: (pts, r, col, sh = 0.3, seg = 24, rad = 8, closed = false) => put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)), closed, 'centripetal'), seg, r, rad, closed), col, sh),
-      cyl: (r0, r1, h, x, y, z, col, sh = 0.2, rx, ry, rz, seg = 14) => put(new THREE.CylinderGeometry(r0, r1, h, seg), col, sh, M(x, y, z, rx, ry, rz)),
+      tube: (pts, r, col, sh = 0.3, seg = 24, rad = 8, closed = false) => put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)), closed, 'centripetal'), lo ? 8 : seg, r, lo ? 4 : rad, closed), col, sh),
+      cyl: (r0, r1, h, x, y, z, col, sh = 0.2, rx, ry, rz, seg = 14) => put(new THREE.CylinderGeometry(r0, r1, h, lo ? 6 : seg), col, sh, M(x, y, z, rx, ry, rz)),
       geo: () => {
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(K, 4));
@@ -235,32 +234,46 @@ async function start() {
   // local axes for everything on the rope: x runs along it, y up, z towards the viewer
   const grip = (b) => b.box(0.62, 0.2, 0.2, 0, 0, 0, DARK, 0.3).box(0.26, 0.34, 0.24, 0, -0.1, 0.06, STEEL, 0.4).cyl(0.1, 0.1, 0.12, -0.2, 0.14, 0, DARK, 0.3, Math.PI / 2).cyl(0.1, 0.1, 0.12, 0.2, 0.14, 0, DARK, 0.3, Math.PI / 2);
   // the cabin: the project's picture is its side window, and its name is painted on the body underneath
-  const CW = 4.9, CH = 4.45, CD = 3.1, TOPY = 1.2, WW = 4.24, WH = 2.72, WY = TOPY + 0.4 + WH / 2;
-  const round = (w, h, r) => {
-    const q = new THREE.Shape(), a = w / 2, b = h / 2;
-    q.moveTo(-a + r, -b).lineTo(a - r, -b).absarc(a - r, -b + r, r, -Math.PI / 2, 0).lineTo(a, b - r).absarc(a - r, b - r, r, 0, Math.PI / 2).lineTo(-a + r, b).absarc(-a + r, b - r, r, Math.PI / 2, Math.PI).lineTo(-a, -b + r).absarc(-a + r, -b + r, r, Math.PI, Math.PI * 1.5);
-    return q;
-  };
-  const LIVERY = [{ body: '#f1f2f5', ink: '#0b0c10', soft: '#3d414c' }, { body: '#223f94', ink: '#ffffff', soft: '#dfe6fa' }, { body: '#15171c', ink: '#ffffff', soft: '#d3d6de' }];
-  function cabin(col) {
-    const b = grip(builder()), mid = -TOPY - CH / 2, glass = '#0a0d14';
-    b.tube([[0, -0.12, 0.05], [0, -0.38, 0.2], [0, -0.72, 0.2], [0, -1.0, 0]], 0.1, STEEL, 0.4, 20, 12);
-    b.soft(1.5, 0.16, 0.5, 0.07, 0, -1.02, 0, STEEL, 0.4);
-    for (const x of [-0.55, 0.55]) b.cyl(0.07, 0.07, 0.24, x, -1.12, 0, DARK, 0.3);
-    b.soft(CW, CH, CD, 0.62, 0, mid, 0, col, 0.32, 0.018);
-    b.soft(CW * 0.72, 0.2, CD * 0.72, 0.09, 0, -TOPY - 0.02, 0, '#0c0e13', 0.04);                     // the roof plate
-    b.soft(CW * 0.66, 0.2, CD * 0.7, 0.09, 0, -TOPY - CH + 0.02, 0, DARK, 0.15);               // and the skid
-    // one band of glass right round, the picture sits in the side of it
-    for (const z of [CD / 2 - 0.05, -CD / 2 - 0.03]) b.put(new THREE.ExtrudeGeometry(round(WW + 0.2, WH + 0.2, 0.42), { depth: 0.08, bevelEnabled: false, curveSegments: 14 }), glass, 0.8, new THREE.Matrix4().makeTranslation(0, -WY, z));
-    for (const e of [-1, 1]) b.put(new THREE.ExtrudeGeometry(round(CD - 1.05, WH, 0.36), { depth: 0.05, bevelEnabled: false, curveSegments: 14 }), glass, 0.45, M4(e * (CW / 2 - 0.045), -WY, 0, e * Math.PI / 2));
+  const CW = 5, CH = 4.5, CD = 3.5, TOPY = 1.2, WW = 4.2, WH = 2.62, WY = TOPY + CH / 2 - 0.38;
+  const GAP = 10;                                             // between the two ropes
+  const M4 = (x, y, z, ry) => new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z);
+  // the shell is one smooth skin, drawn up through rounded sections; its glass, seams and lettering are in the shader
+  function shell(lo) {
+    const rows = [[-1, 0], [-1, 0.42], [-1, 0.76], [-0.965, 0.86], [-0.88, 0.935], [-0.70, 0.98], [-0.35, 1], [0.10, 1], [0.45, 0.975], [0.72, 0.93], [0.87, 0.875], [0.955, 0.79], [1, 0.66], [1.01, 0.3], [1.01, 0]];
+    const curve = new THREE.CatmullRomCurve3(rows.map(([y, r]) => new THREE.Vector3(r, y, 0)), false, 'centripetal'), V = lo ? 18 : small ? 40 : 60, N = lo ? 28 : small ? 64 : 104, p = [], idx = [];
+    for (let j = 0; j <= V; j++) {
+      const q = curve.getPoint(j / V), sx = Math.max(q.x, 0), sz = sx > 0.7 ? lerp(1, sx, 0.8) : sx * (0.94 / 0.7);
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * Math.PI * 2, f = (v) => Math.sign(v) * Math.pow(Math.abs(v), 2 / 6.2);
+        p.push((f(Math.cos(a)) * sx * CW) / 2, -TOPY - CH / 2 + (q.y * CH) / 2, (f(Math.sin(a)) * sz * CD) / 2);
+      }
+    }
+    for (let j = 0; j < V; j++) for (let i = 0; i < N; i++) { const a = j * N + i, b = j * N + ((i + 1) % N), c = a + N, d = b + N; idx.push(a, c, b, b, c, d); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  }
+  // everything bolted to it: the grip, the arm, the roof frame, the skid and the skis on the end
+  function fittings(lo) {
+    const b = builder(lo), y0 = -TOPY - CH;
+    b.soft(1.15, 0.26, 0.34, 0.08, 0, 0.02, 0.02, '#23262d', 0.35).soft(0.5, 0.5, 0.4, 0.1, 0, -0.16, 0.1, '#8b919b', 0.5);
+    for (const x of [-0.42, -0.14, 0.14, 0.42]) b.cyl(0.105, 0.105, 0.1, x, 0.17, 0.02, '#14161b', 0.4, Math.PI / 2, 0, 0, 16);
+    b.tube([[0, -0.2, 0.1], [0, -0.42, 0.3], [0, -0.74, 0.3], [0, -0.98, 0.04], [0, -1.08, 0]], 0.105, '#a9afb8', 0.55, 24, 12);
+    b.soft(0.62, 0.2, 0.5, 0.08, 0, -1.02, 0, '#33373f', 0.4);
+    b.tube([[-1.5, -1.24, 0.72], [-1.38, -1.08, 0.72], [1.38, -1.08, 0.72], [1.5, -1.24, 0.72]], 0.055, '#4a4f59', 0.4, 28, 8).tube([[-1.5, -1.24, -0.72], [-1.38, -1.08, -0.72], [1.38, -1.08, -0.72], [1.5, -1.24, -0.72]], 0.055, '#4a4f59', 0.4, 28, 8);
+    for (const x of [-0.9, 0, 0.9]) b.box(0.09, 0.07, 1.5, x, -1.08, 0, '#4a4f59', 0.3);
+    b.soft(3.3, 0.16, 1.9, 0.07, 0, y0 - 0.02, 0, '#1b1d23', 0.15);
+    for (const e of [-1, 1]) {
+      const x = e * (CW / 2 + 0.1);
+      b.box(0.1, 0.06, 1.5, x, y0 + 1.72, 0, '#2a2d35', 0.3).box(0.22, 0.1, 1.5, x, y0 + 0.62, 0, '#2a2d35', 0.3);
+      [[-0.5, '#8f3324'], [-0.41, '#8f3324'], [0.1, '#e8e3da'], [0.19, '#e8e3da'], [0.5, '#1f2a44'], [0.59, '#1f2a44']].forEach(([z, c]) => b.box(0.045, 2.1, 0.07, x + e * 0.05, y0 + 1.68, z, c, 0.4));
+    }
     return b.geo();
   }
-  const M4 = (x, y, z, ry) => new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z);
-  function tower(gap) {                                     // stands between the two ropes, y 0 at the rope
+  function pole() { const b = builder(); return b.put(new THREE.CylinderGeometry(0.42, 1, 1, 28, 1).translate(0, -0.5, 0), PALE, 0.3).geo(); }
+  function foot() { const b = builder(); return b.cyl(1.7, 2.3, 5, 0, -1.6, 0, '#8b8d92', 0.05, 0, 0, 0, 20).cyl(1.3, 1.3, 0.3, 0, 1.0, 0, STEEL, 0.3, 0, 0, 0, 20).geo(); }
+  function tower(gap) {                                     // the head of a tower, y 0 at the rope
     const b = builder(), z = -gap / 2;
-    b.put(new THREE.CylinderGeometry(0.42, 0.95, 60, 24), PALE, 0.25, new THREE.Matrix4().makeTranslation(0, -30.6, z));
-    for (let i = 0; i < 30; i++) b.box(0.05, 0.05, 0.42, 0.62 + i * 0.005, -1.6 - i * 0.62, z, STEEL, 0.3);
-    b.box(0.05, 20, 0.05, 0.66, -10.6, z - 0.21, STEEL, 0.3).box(0.05, 20, 0.05, 0.66, -10.6, z + 0.21, STEEL, 0.3);
     b.box(0.5, 0.52, gap + 1.5, 0, -0.95, z, PALE, 0.25);
     for (const e of [0, -gap]) {
       b.box(3.6, 0.16, 0.12, 0, -0.52, e + 0.2, STEEL, 0.3).box(3.6, 0.16, 0.12, 0, -0.52, e - 0.2, STEEL, 0.3);
@@ -271,15 +284,28 @@ async function start() {
     }
     return b.geo();
   }
+  // the top station: a rounded hall on a concrete base, open at the end the cabins come in
+  function station() {
+    const b = builder();
+    b.box(11, 11, 9, 2.5, -13.5, -GAP / 2, '#3d4048', 0.05);
+    b.soft(21, 0.8, 18, 0.3, 0, -8.3, -GAP / 2, '#9a9ca2', 0.1);
+    b.soft(18, 7.6, 16.5, 2.2, 1.6, -3.7, -GAP / 2, '#e9ebef', 0.35);
+    b.soft(19.6, 1.0, 17.8, 0.45, 1.2, 0.5, -GAP / 2, '#262930', 0.3);
+    b.soft(18.3, 2.9, 14, 1.2, 1.7, -3.9, -GAP / 2, '#ffb066', 2);                                 // light behind the glass
+    b.soft(15.4, 2.9, 16.8, 1.2, 1.6, -3.9, -GAP / 2, '#ffb066', 2);
+    for (let i = 0; i < 8; i++) b.box(0.22, 3.1, 17, -5.6 + i * 2.05, -3.9, -GAP / 2, '#262930', 0.3);
+    b.box(0.3, 5.6, 14, -7.5, -4.2, -GAP / 2, '#5a2c14', 2);
+    return b.geo();
+  }
 
   const TH = 1.02;                                             // the strip of body the name is painted on
-  function lettering(c, L) {
+  function lettering(c) {
     const W = 1024, S = W / WW, H = Math.round(TH * S), cv = document.createElement('canvas'), g = cv.getContext('2d');
     cv.width = W; cv.height = H;
     g.textBaseline = 'alphabetic';
-    g.fillStyle = L.ink; g.font = '700 90px Archivo, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '-2.4px';
+    g.fillStyle = '#0b0c10'; g.font = '700 90px Archivo, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '-2.4px';
     g.fillText(c.title, 14, 104);
-    g.fillStyle = L.soft; g.font = '500 55px Archivo, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '-0.7px';
+    g.fillStyle = '#16171c'; g.font = '500 55px Archivo, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '-0.7px';
     g.fillText(c.line, 16, 186);
     const t = texture(cv);
     t.premultiplyAlpha = true;
@@ -300,36 +326,90 @@ async function start() {
     return t;
   }
 
-  const GAP = 12, SPACE = 6.1;
-  const towerGeo = tower(GAP), strip = new THREE.PlaneGeometry(WW, TH), pane = new THREE.ShapeGeometry(round(WW, WH, 0.34), 12);
-  { const p = pane.attributes.position, u = pane.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / WW + 0.5, p.getY(i) / WH + 0.5); }
+  const SPACE = 6.1, FAR = 21;                                  // between projects, and between the rest
+  const G = { shell: shell(), fit: fittings(), shellLo: shell(true), fitLo: fittings(true), head: tower(GAP), pole: pole(), foot: foot(), station: station() };
+  const cabinMat = (o = {}) => new THREE.ShaderMaterial({
+    uniforms: { ...U, uPic: { value: null }, uTxt: { value: null }, uLit: { value: 0 }, uHot: { value: 0 }, uSeed: { value: o.seed || 0 }, uWin: { value: new THREE.Vector4(WW, WH, -WY, TH) }, uMid0: { value: -TOPY - CH / 2 } },
+    vertexShader: CABIN_V, fragmentShader: CABIN_F });
+  const plain = cabinMat(), MAX = 64;
   const lifts = PEAKS.map((P, k) => {
     const g = new THREE.Group(), cs = cardsIn[k];
-    g.visible = false; g.matrixAutoUpdate = true;
     scene.add(g);
-    const LEN = 150;
-    const rope = (z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, LEN * 2, 8, 60).rotateZ(Math.PI / 2), cable); m.geometry.setAttribute('aCol', new THREE.Float32BufferAttribute(new Float32Array(m.geometry.attributes.position.count * 4).map((_, i) => (i % 4 === 3 ? 0.2 : 0.02)), 4)); m.position.z = z; g.add(m); };
-    rope(0); rope(-GAP);
-    const towers = [-1, 0, 1, 2, 3, 4].map((i) => { const m = new THREE.Mesh(towerGeo, solid); g.add(m); m.userData.x = i * 32; return m; });
-    const shell = cabin(LIVERY[k].body);
-    const unit = () => { const u = new THREE.Group(); u.add(new THREE.Mesh(shell, solid)); g.add(u); return u; };
-    const back = Array.from({ length: 7 }, unit);              // the way down, on the far rope
-    const ahead = Array.from({ length: 6 }, unit), behind = Array.from({ length: 3 }, unit);
-    const panels = cs.map((c) => {
-      const u = new THREE.Group(), m = new THREE.Mesh(pane, new THREE.ShaderMaterial({ uniforms: { ...U, uPic: { value: null }, uHot: { value: 0 } }, vertexShader: CARD_V, fragmentShader: CARD_F }));
-      const t = new THREE.Mesh(strip, new THREE.ShaderMaterial({ uniforms: { uPic: { value: null } }, vertexShader: CARD_V, fragmentShader: INK_F, transparent: true, depthWrite: false }));
-      m.position.set(0, -WY, CD / 2 + 0.058);
-      t.position.set(0, -WY - WH / 2 - 0.12 - TH / 2, CD / 2 + 0.012); t.renderOrder = 4;
-      u.add(new THREE.Mesh(shell, solid), m, t);
-      g.add(u);
-      const o = { c, u, m, t, hot: 0, want: 0 };
+    const inst = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; m.count = 0; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(m); return m; };
+    const L = { k, g, P, n: cs.length, loaded: false, drift: k * 4, shells: inst(G.shell, plain, 12), fits: inst(G.fit, solid, 12), shellsLo: inst(G.shellLo, plain, MAX), fitsLo: inst(G.fitLo, solid, MAX), heads: inst(G.head, solid, 16), poles: inst(G.pole, solid, 16), feet: inst(G.foot, solid, 16), ropes: [], hall: new THREE.Mesh(G.station, solid) };
+    L.hall.frustumCulled = false; g.add(L.hall);
+    L.panels = cs.map((c, j) => {
+      const u = new THREE.Group(), m = new THREE.Mesh(G.shell, cabinMat({ seed: j + k * 5 }));
+      u.add(m, new THREE.Mesh(G.fit, solid)); g.add(u);
+      u.children.forEach((q1) => { q1.frustumCulled = false; });
+      const o = { c, u, m, hot: 0, want: 0 };
       c.a.addEventListener('pointerenter', () => { o.want = 1; }); c.a.addEventListener('pointerleave', () => { o.want = 0; });
       c.a.addEventListener('focus', () => { o.want = 1; if (c.a.matches(':focus-visible')) toStop(k); }); c.a.addEventListener('blur', () => { o.want = 0; });
       return o;
     });
-    return { k, g, towers, back, ahead, behind, panels, n: cs.length, loaded: false, s: 0 };
+    return L;
   });
-  const loadCards = (L) => { if (!L || L.loaded) return; L.loaded = true; L.panels.forEach((p) => { p.m.material.uniforms.uPic.value = windowTexture(p.c); p.t.material.uniforms.uPic.value = lettering(p.c, LIVERY[L.k]); }); };
+
+  // The line itself: up out of the cloud, across in front of you, then round and up the face to the station.
+  const UP = new THREE.Vector3(0, 1, 0), O1 = new THREE.Vector3(1, 1, 1);
+  function route(L, at, dir, rise) {
+    const P = L.P, V = (x, y, z) => new THREE.Vector3(x, y, z), on = (u) => at.clone().addScaledVector(dir, u).addScaledVector(UP, u * Math.tan(rise));
+    const toCam = V(poses.peak[L.k].p.x - P.x, 0, poses.peak[L.k].p.z - P.z).normalize();
+    // the station goes on the shoulder just below the top, on the side you see
+    const S = P.clone().addScaledVector(toCam, 8); S.y = ground(S.x, S.z) + 3.3;
+    const span = ((L.n - 1) / 2) * SPACE + 6, A = on(-span - 14), B = on(span + 4), low = on(-95), mid0 = on(-52);
+    low.y = Math.min(low.y, 262); mid0.y = lerp(mid0.y, low.y, 0.35);
+    const pts = [low, mid0, A, on(-span * 0.4), on(span * 0.4), B], C0 = on(span + 26).lerp(S, 0.12);
+    pts.push(C0);
+    for (const f of [0.25, 0.5, 0.75]) { const q1 = C0.clone().lerp(S, f); q1.y = lerp(C0.y, S.y, Math.pow(f, 1.5)); pts.push(q1); }
+    pts.push(S);
+    const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), len = c.getLength(), N = Math.round(len), raw = c.getSpacedPoints(N);
+    let zero = 0, best = 1e9;
+    raw.forEach((p, i) => { const d = p.distanceToSquared(at); if (d < best) { best = d; zero = i; } });
+    // keep it clear of the ground on the way up
+    const from = zero + Math.round(span) + 6;
+    for (let r = 0; r < 26; r++) {
+      for (let i = from; i < N - 3; i++) raw[i].y = Math.max(raw[i].y, ground(raw[i].x, raw[i].z) + 5);
+      const y = raw.map((p) => p.y);
+      for (let i = from; i < N; i++) raw[i].y = (y[i - 1] + 2 * y[i] + y[i + 1]) / 4;
+    }
+    const step = len / N, u0 = -zero * step, u1 = u0 + len;
+    L.pos = (u, o) => { const f = clamp((u - u0) / step, 0, N - 1e-3), i = f | 0; return o.lerpVectors(raw[i], raw[i + 1], f - i); };
+    L.yaw = (u) => { const f = clamp((u - u0) / step, 2, N - 3) | 0, a = raw[f - 2], b = raw[f + 3]; return Math.atan2(-(b.z - a.z), b.x - a.x); };
+    L.u0 = u0; L.u1 = u1;
+    // it all gets smaller up the hill, faster than it should, which makes the mountain bigger
+    L.sc = (u) => lerp(1, 0.4, u > 0 ? sstep(span + 6, span + 62, u) : sstep(40, 90, -u) * 0.6);
+    // towers, the first just past the last project
+    const T0 = span + 2.6 - (tall ? 1.5 : 0), us = [];
+    for (let u = T0 - 34 * 3; u < u1 - 12; u += 34) if (u > u0 + 4) us.push(u);
+    const m = new THREE.Matrix4(), q1 = new THREE.Quaternion(), p = new THREE.Vector3();
+    L.heads.count = L.poles.count = L.feet.count = us.length;
+    us.forEach((u, i) => {
+      L.pos(u, p); const ry = L.yaw(u); q1.setFromAxisAngle(UP, ry);
+      const k1 = L.sc(u);
+      L.heads.setMatrixAt(i, m.compose(p, q1, V(k1, k1, k1)));
+      const b = p.clone().add(V(-Math.sin(ry), 0, -Math.cos(ry)).multiplyScalar((GAP * k1) / 2)), gy = Math.min(ground(b.x, b.z), b.y - 3), h1 = b.y - 0.6 * k1 - gy + 1, r = clamp(0.72 + h1 * 0.006, 0.8, 1.15) * k1;
+      L.poles.setMatrixAt(i, m.compose(V(b.x, b.y - 0.6 * k1, b.z), q1, V(r, h1, r)));
+      L.feet.setMatrixAt(i, m.compose(V(b.x, gy, b.z), q1, V(r, 1, r)));
+    });
+    for (const k of ['heads', 'poles', 'feet']) L[k].instanceMatrix.needsUpdate = true;
+    L.pos(u1 - 1, p); L.hall.position.copy(p); L.hall.rotation.y = L.yaw(u1 - 6); L.hall.scale.setScalar(0.4);
+    // two ropes, hanging a little between the towers
+    L.ropes.forEach((r) => { g0(r); }); L.ropes = [];
+    for (const side of [0, 1]) {
+      const line = [];
+      for (let u = u0; u <= u1; u += 1.5) {
+        L.pos(u, p); const ry = L.yaw(u), f = (((u - T0) / 34) % 1 + 1) % 1;
+        line.push(V(p.x - Math.sin(ry) * GAP * L.sc(u) * side, p.y - (u > T0 || u < T0 - 34 ? 2.2 * f * (1 - f) : 0), p.z - Math.cos(ry) * GAP * L.sc(u) * side));
+      }
+      const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line), line.length * 2, 0.045, 6), col = new Float32Array(geo.attributes.position.count * 4);
+      for (let i = 0; i < col.length; i += 4) { col[i] = 0.02; col[i + 1] = 0.02; col[i + 2] = 0.025; col[i + 3] = 0.2; }
+      geo.setAttribute('aCol', new THREE.BufferAttribute(col, 4));
+      const mesh = new THREE.Mesh(geo, cable); mesh.frustumCulled = false; L.g.add(mesh); L.ropes.push(mesh);
+    }
+  }
+  const g0 = (r) => { r.parent.remove(r); r.geometry.dispose(); };
+  const loadCards = (L) => { if (!L || L.loaded) return; L.loaded = true; L.panels.forEach((p) => { p.m.material.uniforms.uPic.value = windowTexture(p.c); p.m.material.uniforms.uTxt.value = lettering(p.c); }); };
 
   // ice in the air near the camera
   const ice = (() => {
@@ -400,7 +480,7 @@ async function start() {
     const dist = (tall ? 232 : 236) / th;
     poses.wide.p.set(mid.x, 336 + (tall ? 30 : 0), mid.z + dist);
     aim(poses.wide, mid, tall ? 0 : 0.07, tall ? -0.1 : -0.12);
-    const from = [[-34, -30, 168], [72, -20, 172], [-52, -34, 196]];
+    const from = [[-32, -50, 142], [58, -42, 146], [-44, -56, 160]];
     PEAKS.forEach((P, k) => {
       const o = poses.peak[k], f = from[k], m = tall ? 1.25 : 1;
       o.p.set(P.x + f[0] * m, P.y + f[1], P.z + f[2] * m);
@@ -412,12 +492,10 @@ async function start() {
       const at = o.p.clone().addScaledVector(f3, D).addScaledVector(r3, (tall ? 0.09 : 0) * D * tv * camera.aspect);
       at.y += D * (Math.tan(o.pitch) + (tall ? 0.02 : 0.05) * tv);
       const yaw = tall ? 0.22 : L.n > 3 ? 0.2 : 0.27, dir = r3.clone().multiplyScalar(Math.cos(yaw)).addScaledVector(f3, Math.sin(yaw));
-      L.g.position.copy(at);
-      L.rise = tall ? 0.16 : 0.1;
-      L.g.rotation.set(0, Math.atan2(-dir.z, dir.x), L.rise, 'YXZ');
       L.range = tall ? ((L.n - 1) * SPACE) / 2 : 0.6;
       L.idx = (j) => (tall ? L.n - 1 - j : j) - (L.n - 1) / 2;       // on a phone the first project leads
-      L.towers.forEach((t) => { t.rotation.z = -L.rise; });
+      o.side = r3; o.fwd = f3;
+      route(L, at, dir, tall ? 0.16 : 0.1);
     });
     poses.down.p.copy(poses.peak[2].p); poses.down.p.y = 296; poses.down.p.z += 30;
     poses.down.yaw = poses.peak[2].yaw - 0.1; poses.down.pitch = -0.12;
@@ -430,6 +508,7 @@ async function start() {
   const cam = pose();
 
   function resize() {
+    const same = w === view.clientWidth && h === view.clientHeight;
     w = view.clientWidth; h = view.clientHeight;
     const pr = Math.min(devicePixelRatio || 1, 1.5) * quality;
     renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
@@ -438,7 +517,7 @@ async function start() {
     const cd = pr > 1.3 ? 3 : 2;
     rtCloud.setSize(Math.ceil(W / cd), Math.ceil(H / cd)); res.set(1 / rtCloud.width, 1 / rtCloud.height);
     ice.material.uniforms.uPR.value = pr;
-    compose();
+    if (!same) compose();
   }
 
   // ------------------------------------------------------------------ the page's own words
@@ -455,6 +534,7 @@ async function start() {
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   if (!small && !calm) addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; }, { passive: true });
 
+  const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q2 = new THREE.Quaternion(), e1 = new THREE.Euler(), m1 = new THREE.Matrix4();
   const q = new THREE.Vector3(), corner = [[-1, 0], [1, 0], [-1, 1], [1, 1]];
   const put = (el, o, y = 0) => { el.style.opacity = o.toFixed(3); el.style.visibility = o < 0.01 ? 'hidden' : 'visible'; el.style.transform = y ? `translate3d(0,${y.toFixed(1)}px,0)` : ''; };
 
@@ -494,55 +574,69 @@ async function start() {
     U.uCam.value.copy(camera.position);
     U.uTime.value = clock;
     // the cloud sits higher as you come in close, so each summit stands clear of it
-    const inn = PEAKS.reduce((a, P, k) => { const v = sstep(stops[k].a - FLY, stops[k].a, s) * (k < 2 ? 1 - sstep(stops[k].b, stops[k].b + FLY, s) : 1); return [a[0] + v, a[1] + v * (P.y - 57)]; }, [0, 0]);
+    const inn = PEAKS.reduce((a, P, k) => { const v = sstep(stops[k].a - FLY, stops[k].a, s) * (k < 2 ? 1 - sstep(stops[k].b, stops[k].b + FLY, s) : 1); return [a[0] + v, a[1] + v * (P.y - 88)]; }, [0, 0]);
     U.uTop.value = 298 * Math.max(0, 1 - inn[0]) + inn[1] / Math.max(1, inn[0]);
     inv.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
 
     // it stays at the same low, warm light the whole way
-    const day = 0.118;
+    const day = 0.1;
     light(lerp(-0.035, day, ease(clamp(rise * 1.25 - 0.25))));
 
     // the lifts
+    let shade = null, sw = 0;
     lifts.forEach((L) => {
-      const st = stops[L.k], near1 = clamp((s - (st.a - FLY)) / FLY), gone = clamp((s - st.b) / FLY);
-      L.g.visible = near1 > 0.3 && gone < 0.7;
+      const st = stops[L.k], near1 = clamp((s - (st.a - FLY)) / FLY), gone = clamp((s - st.b) / FLY), close = sstep(0.25, 0.95, near1) * (1 - sstep(0.1, 0.8, gone));
       if (s > st.a - FLY * 1.6 || clock > 6 + L.k * 1.5) loadCards(L);
-      if (!L.g.visible) { L.panels.forEach((p) => { p.c.a.style.visibility = 'hidden'; }); return; }
       const t = (s - st.a) / STAY;
-      // scrolling runs the lift: in from the valley, past, and away up the hill
+      // scrolling runs the lift past you; from far off it runs on its own
       let u0 = clamp(t);
-      if (tall) { const m = u0 * (L.n - 1), i = Math.min(L.n - 2, Math.floor(m)); u0 = (i + sstep(0.18, 0.82, m - i)) / (L.n - 1); }   // on a phone each card gets its moment
+      if (tall) { const m = u0 * (L.n - 1), i = Math.min(L.n - 2, Math.floor(m)); u0 = (i + sstep(0.18, 0.82, m - i)) / (L.n - 1); }   // on a phone each project gets its moment
       let x = lerp(-L.range, L.range, u0);
-      if (t < 0) x -= Math.pow(-t * STAY / FLY, 1.6) * 46;
-      if (t > 1) x += Math.pow(((t - 1) * STAY) / FLY, 1.6) * 60;
-      L.s = x;
+      if (t < 0) x -= Math.pow(Math.min(1, (-t * STAY) / FLY), 1.6) * 40;
+      if (t > 1) x += Math.pow(Math.min(1, ((t - 1) * STAY) / FLY), 1.6) * 40;
+      L.drift = (L.drift + dt * 1.6 * still) % FAR;
+      const at = x + L.drift * (1 - close), half = (L.n - 1) / 2, gapC = lerp(FAR, SPACE, close), edge = half * gapC + lerp(FAR, SPACE * 1.42, close);
       const swing = (i, a) => Math.sin(clock * 0.9 + i * 1.9) * a * still + Math.sin(clock * 0.37 + i) * a * 0.6 * still;
-      const set = (u, px, z, i) => { u.position.set(px, 0, z); u.rotation.set(swing(i, 0.02), 0, -L.rise + swing(i + 5, 0.012)); };
-      L.towers.forEach((m) => { m.position.x = m.userData.x - 20.5 + (L.n > 3 ? 3 : 0) + (tall ? 0 : 0); });
-      const half = (L.n - 1) / 2;
+      let c = 0, n = 0;
+      const place = (u, side, i) => {
+        if (c >= MAX || u < L.u0 + 2 || u > L.u1 - 3) return;
+        L.pos(u, v1); const ry = L.yaw(u), k0 = L.sc(u), k1 = Math.min(k0, lerp(0.55, 1, close));
+        v1.x -= Math.sin(ry) * GAP * k0 * side; v1.z -= Math.cos(ry) * GAP * k0 * side;
+        q2.setFromEuler(e1.set(swing(i, 0.02), ry, swing(i + 5, 0.012), 'YXZ'));
+        m1.compose(v1, q2, v2.set(k1, k1, k1)); 
+        const near2 = v1.distanceToSquared(camera.position) < 4200 && n < 12;           // the full model only where you can see it
+        if (near2) { L.shells.setMatrixAt(n, m1); L.fits.setMatrixAt(n++, m1); } else { L.shellsLo.setMatrixAt(c, m1); L.fitsLo.setMatrixAt(c++, m1); }
+        if (u > 6 && L.cast.length < 56) L.cast.push(v1.x, v1.y - 3.5 * k1, v1.z, k1);
+      };
+      L.cast = [];
+      for (let i = 0; i < 24; i++) place(at + edge + i * FAR, 0, i + 3);
+      for (let i = 0; i < 9; i++) place(at - edge - i * FAR, 0, i + 40);
+      const dn = (((-x - clock * 1.1 * still) % FAR) + FAR) % FAR;
+      for (let i = -8; i < 24; i++) place(i * FAR + dn + 4, 1, i + 60);
+      L.shells.count = L.fits.count = n; L.shellsLo.count = L.fitsLo.count = c;
+      for (const k2 of ['shells', 'fits', 'shellsLo', 'fitsLo']) L[k2].instanceMatrix.needsUpdate = true;
+      L.panels.forEach((p) => { p.u.children.forEach((m, i) => { m.geometry = close > 0.02 ? (i ? G.fit : G.shell) : i ? G.fitLo : G.shellLo; }); });
+      if (close > sw) { sw = close; shade = L; }
+      // the real links sit exactly over the project cabins
+      const live = near1 > 0.8 && gone < 0.25 && rise > 0.6;
       L.panels.forEach((p, j) => {
-        set(p.u, x + L.idx(j) * SPACE, 0, j);
+        const u = at + L.idx(j) * gapC, ry = L.yaw(u);
+        L.pos(u, p.u.position); p.u.rotation.set(swing(j, 0.02), ry, swing(j + 5, 0.012), 'YXZ'); p.u.scale.setScalar(lerp(0.55, 1, close));
         p.hot += (p.want - p.hot) * (1 - Math.exp(-dt * 9));
         p.m.material.uniforms.uHot.value = p.hot;
-        p.u.position.z = p.hot * 0.35;
-      });
-      L.ahead.forEach((u, j) => set(u, x + (half + 1.35) * SPACE + j * 9.5, 0, j + 3));
-      L.behind.forEach((u, j) => set(u, x - (half + 1.35) * SPACE - j * 9.5, 0, j + 11));
-      const M = L.back.length * 19, dr = (((-x * 1.0 - clock * 0.7 * still) % M) + M) % M;
-      L.back.forEach((u, j) => { set(u, ((j * 19 + dr) % M) - 52, -GAP, j + 20); });
-      // the real links sit exactly over the drawn cards
-      L.g.updateMatrixWorld(true);
-      const live = near1 > 0.8 && gone < 0.25 && rise > 0.6;
-      L.panels.forEach((p) => {
+        p.m.material.uniforms.uLit.value = L.loaded ? sstep(0.3, 0.8, close) : 0;      // the windows light up as you come close
+        p.u.updateMatrixWorld(true);
         let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-        for (const [a, b] of corner) {
+        if (live) for (const [a, b] of corner) {
           q.set((a * CW) / 2, -TOPY - b * CH, CD / 2).applyMatrix4(p.u.matrixWorld).project(camera);
           const X = (q.x + 1) * 0.5 * w, Y = (1 - q.y) * 0.5 * h;
           x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y);
         }
-        p.c.a.style.cssText = `visibility:${live ? 'visible' : 'hidden'};width:${(x1 - x0).toFixed(1)}px;height:${(y1 - y0).toFixed(1)}px;transform:translate3d(${x0.toFixed(1)}px,${y0.toFixed(1)}px,0)`;
+        p.c.a.style.cssText = live ? `visibility:visible;width:${(x1 - x0).toFixed(1)}px;height:${(y1 - y0).toFixed(1)}px;transform:translate3d(${x0.toFixed(1)}px,${y0.toFixed(1)}px,0)` : 'visibility:hidden';
       });
     });
+    // cabins going up the face throw their shadows on it
+    for (let i = 0; i < 14; i++) { const o = U.uCast.value[i], c = shade && shade.cast; if (c && i * 4 < c.length) o.set(c[i * 4], c[i * 4 + 1], c[i * 4 + 2], sw * c[i * 4 + 3]); else o.w = 0; }
 
     // words
     const nm = 1 - sstep(HOLD * 0.5, HOLD + FLY * 0.42, s);
@@ -578,7 +672,7 @@ async function start() {
     // if the machine can't keep up, draw fewer pixels
     cost = lerp(cost, now - (frame.p || now - 16), 0.06); frame.p = now;
     if (frames > 40 && frames % 45 === 0) {
-      if (cost > 24 && quality > 0.5 && ++slow > 1) { quality *= 0.82; slow = 0; resize(); } else if (cost < 19) slow = 0;
+      if (cost > 20.5 && quality > 0.55 && ++slow > 1) { quality *= 0.82; slow = 0; resize(); } else if (cost < 18.5) slow = 0;
     }
   }
   let raf = 0;
