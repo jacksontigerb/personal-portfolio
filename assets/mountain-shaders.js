@@ -1,12 +1,12 @@
 // Shaders for the home mountain. Light is worked out in linear values; OUT_F turns it into screen colour.
-const SKY = `
+export const SKY = `
 uniform vec3 uZen, uMid, uHor;
 vec3 sky(vec3 d){                                   // looking west at sunrise: blue haze, a pink band above it, pale blue
   float y = d.y;
   vec3 c = mix(uHor, uMid, smoothstep(-.02, .17, y));
   return mix(c, uZen, smoothstep(.12, .52, y));
 }`;
-const LIGHT = `
+export const LIGHT = `
 uniform float uElev, uTime, uTop; uniform vec3 uSun, uSunCol, uAmb, uCam; uniform sampler2D uN;
 // first light finds the summits, then works its way down
 float reach(float y){ return smoothstep(-.012, .05, uElev + (y - 372.) * .0011); }
@@ -15,17 +15,6 @@ vec3 haze(vec3 c, float dist, vec3 dir, float y){
   float f = 1. - exp(-dist * (.00026 + .00034 * low));
   vec3 a = mix(mix(uHor, sky(vec3(dir.x, .06, dir.z)), .3), uAmb * .9, .38);
   return mix(c, a, clamp(f, 0., .93));
-}`;
-
-// what paint and glass see: the sky, a line of ridges, the cloud below, and the low sun behind you
-const ENV = `
-vec3 env(vec3 r){
-  float az = atan(r.x, r.z), ridge = .03 + .13 * texture2D(uN, vec2(az * .16, .13)).r + .03 * texture2D(uN, vec2(az * .9, .4)).g;
-  vec3 up = sky(r) + uSunCol * (pow(max(dot(r, uSun), 0.), 5.) * .16 + pow(max(dot(r, uSun), 0.), 60.) * .5);
-  vec3 land = mix(uAmb * .42, uSunCol * .20 + uAmb * .25, texture2D(uN, vec2(az * .7, r.y * 1.4)).b);
-  vec3 sea = mix(uMid * .34 + uAmb * .22, uAmb * .40, smoothstep(-.05, -.7, r.y));
-  vec3 c = mix(land, up, smoothstep(ridge - .012, ridge + .012, r.y));
-  return mix(c, sea, smoothstep(.01, -.05, r.y));
 }`;
 
 export const TERRAIN_V = `
@@ -89,130 +78,12 @@ void main(){
   gl_FragColor = vec4(haze(col, dist, -V, vW.y), 1.);
 }`;
 
-export const OBJ_V = `
-attribute vec4 aCol; varying vec4 vC; varying vec3 vN, vW;
-void main(){
-  mat4 M = modelMatrix;
-#ifdef USE_INSTANCING
-  M = M * instanceMatrix;
-#endif
-  vec4 p = M * vec4(position, 1.); vN = mat3(M) * normal;
-#ifdef CABLE
-  p.xyz += normalize(vN) * max(0., distance(p.xyz, cameraPosition) * .00075 - .042);      // never thinner than a pixel or so
-#endif
-  vW = p.xyz; vC = aCol; gl_Position = projectionMatrix * viewMatrix * p; }`;
-export const OBJ_F = `
-precision highp float; varying vec4 vC; varying vec3 vN, vW; uniform float uAlpha;
-${SKY}${LIGHT}${ENV}
-void main(){
-  vec3 N = normalize(vN), V = uCam - vW; float dist = length(V); V /= dist;
-  if (vC.a > 1.5){ gl_FragColor = vec4(haze(vC.rgb * 2.6, dist * .5, -V, vW.y), 1.); return; }
-  if (uAlpha < 1. && dot(N, V) < 0.) N = -N;
-  vec3 key = normalize(uSun + vec3(-.1, .25, .25)), lamp = mix(uSunCol, vec3(dot(uSunCol, vec3(.4))), .5);
-  float ndl = max(dot(N, key), 0.);
-  vec3 col = vC.rgb * (lamp * ndl * .60 + mix(uAmb, vec3(dot(uAmb, vec3(.33))), .45) * (.60 + .30 * N.y) + uHor * .10 * (1. - N.y) * .5);
-  float F = pow(1. - max(dot(N, V), 0.), 4.);
-  vec3 s = env(reflect(-V, N));
-  col = mix(col, s, vC.a * (.14 + .72 * F));
-  col += uSunCol * pow(max(dot(N, normalize(key + V)), 0.), 60.) * vC.a * .9;
-  float a = uAlpha < 1. ? mix(uAlpha, .92, F) : 1.;
-  gl_FragColor = vec4(haze(col, dist * .5, -V, vW.y), a);
-}`;
-
-// the cards keep their own colours: the finish is undone here so the picture comes out as it went in
-const TONE = `
+// the pictures keep their own colours: the finish is undone for them, so they come out as they went in
+export const TONE = `
 vec3 tone(vec3 x){ x = max(x, 0.) * .78; return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
 vec3 untone(vec3 y){ y = min(y, .945); vec3 a = 2.51 - 2.43 * y, b = .03 - .59 * y, c = -.14 * y; return (-b + sqrt(max(b * b - 4. * a * c, 0.))) / (2. * a) / .78; }
 vec3 toLin(vec3 c){ return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
 vec3 toS(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, 1e-5), vec3(1. / 2.4)) - .055, step(.0031308, c)); }`;
-// The cabin. One curved skin: a band of dark glass right round it, painted panels above and below. On a project's
-// cabin the picture is the side window and the name is on the panel under it. Object space: x along the rope, z to you.
-export const CABIN_V = `
-varying vec3 vO, vN, vNo, vW, vR; varying float vId;
-void main(){
-  mat4 M = modelMatrix; vId = 0.;
-#ifdef USE_INSTANCING
-  M = M * instanceMatrix; vId = float(gl_InstanceID) + 1.;
-#endif
-  vec4 p = M * vec4(position, 1.); vO = position; vNo = normal; vW = p.xyz; vN = mat3(M) * normal;
-  vR = transpose(mat3(M)) * (p.xyz - cameraPosition);
-  gl_Position = projectionMatrix * viewMatrix * p;
-}`;
-export const CABIN_F = `
-precision highp float;
-varying vec3 vO, vN, vNo, vW, vR; varying float vId;
-uniform sampler2D uPic, uTxt; uniform float uLit, uHot, uSeed, uMid0; uniform vec4 uWin;
-${SKY}${LIGHT}${ENV}${TONE}
-float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
-float aa(float d){ float w = fwidth(d) * .75 + 1e-4; return smoothstep(w, -w, d); }
-float h1(float n){ return fract(sin(n * 91.7) * 4375.5); }
-void main(){
-  vec3 N = normalize(vN), No = normalize(vNo), V = uCam - vW; float dist = length(V); V /= dist;
-  float y = vO.y - uMid0, front = step(0., vO.z) * smoothstep(.45, .65, No.z), id = uSeed * 7.3 + vId * 3.1;
-  float cy = uWin.z - uMid0;                                                     // the middle of the glass
-  // where the glass is: a band all the way round, a touch deeper than the picture
-  float band = abs(y - cy) - (uWin.y * .5 + .13);
-  float glass = aa(band), lip = aa(abs(band) - .022);
-  float sideDoor = aa(abs(vO.z) - .018) * smoothstep(.6, .8, abs(No.x));
-  // paint: pearl white, darker sill, a seam where the panels meet
-  vec3 key = normalize(uSun + vec3(-.05, .12, .15));
-  vec3 lamp = mix(uSunCol, vec3(dot(uSunCol, vec3(.4))), .55), fill = mix(uAmb, vec3(dot(uAmb, vec3(.33))), .6) * vec3(1.12, 1.10, .98);
-  float ndl = max(dot(N, key), 0.), F = pow(1. - max(dot(N, V), 0.), 5.);
-  float under = smoothstep(-2.25, -1.2, y) * .45 + .55, eave = 1. - .25 * smoothstep(.0, .5, y - cy - uWin.y * .5) ;
-  vec3 paint = mix(vec3(.84, .82, .82), vec3(.055, .058, .068), aa(y + 2.02));     // black sill
-  paint = mix(paint, vec3(.055, .058, .068), aa(1.78 - y));                          // black roof
-  float seam = aa(abs(y - 1.78) - .012) + aa(abs(y + 2.02) - .012);
-  vec3 col = paint * (lamp * ndl * .46 + fill * (1.35 + .3 * N.y) + uHor * .05 * (1. - .5 * N.y) + uMid * .10) * under * eave;
-  col = mix(col, env(reflect(-V, N)), .045 + .60 * F);
-  col += uSunCol * pow(max(dot(N, normalize(key + V)), 0.), 240.) * 1.6;
-  col *= 1. - .6 * clamp(seam + sideDoor * (1. - glass), 0., 1.);
-
-  // the name
-  vec2 tu = vec2(vO.x / uWin.x + .5, (y - (cy - uWin.y * .5 - .20 - uWin.w)) / uWin.w);
-  if (uLit > .001 && front > 0. && tu.x > 0. && tu.x < 1. && tu.y > 0. && tu.y < 1.){
-    vec4 t = texture2D(uTxt, tu, -.7); float a = pow(t.a, .85) * uLit * front;
-    col = mix(col, untone(toLin(t.rgb / max(t.a, .01))), a);
-  }
-
-  if (glass > 0.){
-    // look in: the far windows, the seats, whoever is riding, and a warm light in the ceiling
-    vec3 rd = normalize(vR), ro = vec3(vO.x, y, vO.z), hb = vec3(2.32, 2.05, 1.6);
-    vec3 tt = (sign(rd) * hb - ro) / (rd + vec3(1e-5)); float te = min(tt.x, min(tt.y, tt.z)); vec3 e = ro + rd * te;
-    float through = smoothstep(.02, -.02, abs(e.y - cy) - uWin.y * .5) * (1. - smoothstep(2.05, 2.15, abs(e.x)) * smoothstep(1.3, 1.4, abs(e.z)));
-    vec3 inside = mix(uAmb * .10 + vec3(.05, .025, .015), mix(uAmb * .34 + uSunCol * .03, uMid * .52, smoothstep(-.6, 1.3, e.y + rd.y * 2.)), through);
-    inside += vec3(1., .52, .22) * .55 * smoothstep(1.2, 2.05, e.y);
-    float tp = (-.35 - ro.z) / (rd.z + 1e-5);
-    if (tp > 0. && tp < te){
-      vec2 p = (ro + rd * tp).xy;
-      for (int i = 0; i < 4; i++){
-        float f = float(i), on = step(.36, h1(id + f * 1.7)), px = -1.5 + f * 1.0 + (h1(id + f) - .5) * .25, hy = .06 + h1(id * 1.3 + f) * .22;
-        float d = min(length((p - vec2(px, hy)) * vec2(1., .9)) - .25, box(p - vec2(px, hy - .98), vec2(.40, .72), .30));
-        vec3 coat = mix(vec3(.20, .035, .03), vec3(.03, .05, .13), step(.5, h1(id + f * 4.1))); coat = mix(coat, vec3(.24, .15, .04), step(.78, h1(id + f * 2.9)));
-        coat = mix(coat, vec3(.03), step(-.21, p.y - hy) * .6);
-        inside = mix(inside, coat * (uSunCol * .28 + uAmb * .6), aa(d) * on);
-      }
-    }
-    if (e.y < -.9) inside *= .6;
-    float Fg = .05 + .85 * F;
-    vec3 g = mix(inside * vec3(.74, .72, .76), env(reflect(-V, N)), Fg) + uSunCol * pow(max(dot(N, normalize(key + V)), 0.), 400.) * 3.;
-    g = mix(g, vec3(.012), clamp(lip + sideDoor, 0., 1.) * .9);
-    // the picture, set flush in the glass with a black edge
-    float pw = box(vec2(vO.x, y - cy), uWin.xy * .5, .30);
-    if (uLit > .001 && front > 0.){
-      vec2 uv = vec2(vO.x, y - cy) / uWin.xy + .5;
-      vec3 c = texture2D(uPic, clamp(uv, 0., 1.), -.6).rgb;
-      c *= mix(.80, 1., smoothstep(0., -.14, pw));
-      float sh = uv.x * 1.25 + uv.y * .8;
-      c += vec3(1., .80, .70) * (smoothstep(1.28, 1.31, sh) * smoothstep(1.64, 1.48, sh) * .07 + smoothstep(1.67, 1.69, sh) * smoothstep(1.78, 1.75, sh) * .05) * (1. - uHot);
-      vec3 pic = untone(toLin(min(c, 1.))) * (1. + uHot * .06);
-      g = mix(g, vec3(.012, .012, .016), aa(pw - .085) * uLit * front);
-      g = mix(g, pic, aa(pw) * uLit * front);
-    }
-    col = mix(col, g, glass);
-  }
-  gl_FragColor = vec4(haze(col, dist * .5, -V, vW.y), 1.);
-}`;
-
 export const PLUME_V = `
 uniform vec3 uAt; uniform vec2 uSize; varying vec2 vUv; varying vec3 vW;
 void main(){
@@ -351,7 +222,7 @@ export const MIX_F = `
 precision highp float; varying vec2 vUv; uniform sampler2D uScene, uCloud, uDepth; uniform vec2 uCs;
 float lin(float z){ return .6 * 5200. / (5200. - z * (5200. - .6)); }
 void main(){
-  vec3 c = texture2D(uScene, vUv).rgb; float z = lin(texture2D(uDepth, vUv).r);
+  vec4 c0 = texture2D(uScene, vUv); vec3 c = c0.rgb; float z = lin(texture2D(uDepth, vUv).r);
   vec4 s = vec4(0.); float w = 0.;
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++){
     vec2 o = vUv + vec2(i, j) * uCs;
@@ -359,18 +230,27 @@ void main(){
     s += texture2D(uCloud, o) * k; w += k;
   }
   s /= w;
-  gl_FragColor = vec4(c * s.a + s.rgb, 1.);
+  gl_FragColor = vec4(c * s.a + s.rgb, c0.a);
 }`;
 
 export const OUT_F = `
-precision highp float; varying vec2 vUv; uniform sampler2D uMix; uniform float uWhite, uExpo, uTime; uniform vec3 uVeil;
+precision highp float; varying vec2 vUv; uniform sampler2D uMix; uniform float uWhite, uExpo, uTime; uniform vec3 uVeil; uniform vec2 uPx;
 ${TONE}
+vec3 g;
+vec3 at(vec2 p){ return toS(tone((textureLod(uMix, p, 0.).rgb + g) * uExpo)); }
+float lum(vec3 c){ return dot(c, vec3(.299, .587, .114)); }
 void main(){
-  vec3 c = texture2D(uMix, vUv).rgb, g = vec3(0.);
+  g = vec3(0.);
   float a = 0.;
   for (int i = 0; i < 4; i++){ float t = float(i) * 1.5708 + .5; vec2 o = vec2(cos(t), sin(t)); g += min(textureLod(uMix, vUv + o * .018, 5.).rgb, 1.6) * .25; }
-  c += max(g - 1., 0.) * .05;
-  vec3 o = toS(tone(c * uExpo));
+  g = max(g - 1., 0.) * .06;
+  // smooth the edges that are left, on the finished colours
+  vec3 o = at(vUv); float m = lum(o), nw = lum(at(vUv + vec2(-1., -1.) * uPx)), ne = lum(at(vUv + vec2(1., -1.) * uPx)), sw = lum(at(vUv + vec2(-1., 1.) * uPx)), se = lum(at(vUv + uPx));
+  float lo = min(m, min(min(nw, ne), min(sw, se))), hi = max(m, max(max(nw, ne), max(sw, se)));
+  if (hi - lo > .055 && textureLod(uMix, vUv, 0.).a > .4){                       // but leave the pictures as they are
+    vec2 d = vec2(sw + se - nw - ne, nw + sw - ne - se); d = clamp(d / (min(abs(d.x), abs(d.y)) + max((nw + ne + sw + se) * .03, .008)), -8., 8.) * uPx;
+    vec3 A = .5 * (at(vUv - d * .1667) + at(vUv + d * .1667)), B = A * .5 + .25 * (at(vUv - d * .5) + at(vUv + d * .5)); float b = lum(B); o = b < lo || b > hi ? A : B;
+  }
   o = mix(o, uVeil, uWhite);
   o += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255. * 1.6;
   gl_FragColor = vec4(o, 1.);

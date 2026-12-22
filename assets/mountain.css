@@ -1,8 +1,8 @@
 /* The home mountain. The scene is drawn by assets/mountain.js; every word and link on it is here in the page. */
 .mtn{position:relative;padding:0;background:#fff}
-.gl .mtn{height:calc(var(--screens, 7) * 100svh)}
-.mtn .view{position:relative;overflow:hidden;isolation:isolate;background:#e7e4ec}
-.gl .mtn .view{position:sticky;top:0;height:100svh;min-height:520px}
+.mtn .view{position:relative;background:#fff}
+.gl .mtn .view{height:100vh;height:100svh;min-height:480px;display:flex;flex-direction:column}
+.mtn .stage{position:relative;flex:1;min-height:0;overflow:hidden;isolation:isolate;background:#e7e4ec;touch-action:pinch-zoom}
 .mtn canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.1s ease-out}
 .mtn.ready canvas{opacity:1}
 
@@ -11,38 +11,60 @@
 .mountain-page .nav.over ul a{color:#2c303a}
 .mountain-page .nav.over ul a::after{background:var(--text)}
 
-.mtn .name,.mtn .head{position:absolute;left:3vw;top:clamp(92px, 14.5vh, 150px);z-index:3}
+/* the words for each stop: gone at once when you move on, in again as the cabin arrives */
+.mtn .name,.mtn .stop{position:absolute;left:3vw;top:clamp(84px, 13.5vh, 140px);z-index:1000;max-width:min(46vw, 760px);pointer-events:none}
+.gl .mtn .name,.gl .mtn .stop{opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .22s,transform .22s,visibility 0s .22s}
+.gl .mtn .name.on,.gl .mtn .stop.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s .34s var(--ease),transform .8s .34s var(--ease),visibility 0s .34s}
+.mtn .name.on *,.mtn .stop.on *{pointer-events:auto}
 .mtn .name h1{font-size:clamp(40px, 5.6vw, 92px)}
-.mtn .name p{margin-top:clamp(10px, 1.2vw, 18px);font-size:clamp(16px, 1.35vw, 20px);color:#2c303a}
-.mtn .head h2{font-size:clamp(40px, 5.6vw, 92px)}
-.mtn .head a{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:clamp(10px, 1.2vw, 16px);font-size:clamp(16px, 1.35vw, 20px);font-weight:500;color:#2c303a;text-decoration:none;border-bottom:1.5px solid transparent;transition:border-color .25s,color .25s}
-.mtn .head a:hover{color:var(--text);border-color:currentColor}
+.mtn .stop h3{font-size:clamp(38px, 4.7vw, 80px)}
+.mtn .stop h3 a{color:inherit;text-decoration:none}
+.mtn .name p,.mtn .stop p{margin-top:clamp(10px, 1.2vw, 18px);font-size:clamp(16px, 1.35vw, 20px);color:#20232b;max-width:32ch}
+.mtn .do{display:inline-flex;align-items:center;gap:10px;min-height:46px;margin-top:clamp(14px, 1.6vw, 24px);padding:0 20px;font:inherit;font-size:16px;font-weight:600;color:#fff;background:var(--text);border:0;cursor:pointer;text-decoration:none;transition:background .25s}
+.mtn .do:hover{background:var(--blue)}
+.mtn .do .arrow{transition:transform .35s var(--ease)}
+.mtn .do:hover .arrow{transform:translateX(4px)}
+.mtn .begin:hover .arrow{transform:translateY(4px)}
 
-/* each summit carries its name in the wide view */
-.tag{position:absolute;left:0;top:0;z-index:3;display:flex;flex-direction:column;align-items:center;font:inherit;font-stretch:112%;font-weight:700;font-size:clamp(15px, 1.5vw, 23px);letter-spacing:-.025em;line-height:1;color:var(--text);background:none;border:0;padding:12px 10px 0;cursor:pointer;opacity:0}
-.tag::after{content:"";width:2px;height:clamp(22px, 4.6vh, 44px);margin-top:10px;background:currentColor;transform-origin:bottom;transition:transform .5s var(--ease)}
+/* each summit carries its name */
+.tag{position:absolute;left:0;top:0;z-index:2;display:flex;flex-direction:column;align-items:center;font:inherit;font-stretch:112%;font-weight:700;font-size:clamp(15px, 1.4vw, 21px);letter-spacing:-.025em;line-height:1;color:var(--text);background:none;border:0;padding:12px 10px 0;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.mtn.up .tag.on{opacity:1;visibility:visible;transition:opacity .7s .3s,visibility 0s .3s}
+.tag::after{content:"";width:2px;height:clamp(16px, 3.4vh, 34px);margin-top:9px;background:currentColor;transform-origin:bottom;transition:transform .5s var(--ease)}
 .tag:hover::after{transform:scaleY(.6)}
 
-/* the links lie over the cards drawn on the lift */
-.gl .cards a{position:absolute;left:0;top:0;z-index:2;visibility:hidden;color:transparent;text-decoration:none;overflow:hidden}
-.gl .cards a>*{opacity:0}
-.gl .cards a:focus-visible{outline-offset:4px}
+/* the links lie over the cabins */
+.mtn .over{position:absolute;left:0;top:0;visibility:hidden}
 
-.tabs{position:absolute;left:0;right:0;bottom:clamp(14px, 3vh, 28px);z-index:4;display:flex;justify-content:center;pointer-events:none;opacity:0}
-.tabs button{pointer-events:auto;position:relative;font:inherit;font-size:15px;font-weight:600;color:#4c505b;background:#fff;border:0;padding:12px 18px;cursor:pointer;transition:color .3s}
-.tabs button:hover{color:var(--text)}
-.tabs button::after{content:"";position:absolute;left:18px;right:18px;bottom:7px;height:2px;background:var(--text);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
-.tabs button[aria-pressed="true"]{color:var(--text)}
-.tabs button[aria-pressed="true"]::after,.tabs button:hover::after{transform:scaleX(1)}
+/* every project, always in reach */
+.index{display:flex;justify-content:center;gap:clamp(18px, 3.4vw, 56px);padding:12px 3vw 14px;background:#fff}
+.index .group{display:flex;align-items:center;gap:12px}
+.index .label{font-size:14px;font-weight:600;color:#5a5e69;transition:color .3s}
+.index .group.on .label{color:var(--text)}
+.index .thumbs{display:flex;gap:6px}
+.index .thumb{position:relative;width:60px;height:38px;padding:0;border:0;background:#e9eaee;cursor:pointer;overflow:visible}
+.index .thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.72;transition:opacity .3s}
+.index .thumb::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:3px;background:var(--text);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.index .thumb:hover img,.index .thumb[aria-current="true"] img{opacity:1}
+.index .thumb[aria-current="true"]::after{transform:none}
 
 .credit{font-size:13px}
 
 /* no WebGL: the name on the sky, and the usual card groups under it */
 .gl .work.fallback{display:none}
-.no-gl .mtn .view{padding:clamp(120px, 20vh, 220px) 3vw clamp(60px, 9vw, 120px)}
+.no-gl .mtn .stage{padding:clamp(120px, 20vh, 220px) 3vw clamp(60px, 9vw, 120px)}
 .no-gl .mtn .name{position:static}
-.no-gl .mtn .stop,.no-gl .mtn .tag,.no-gl .mtn .tabs,.no-gl .mtn canvas{display:none}
+.no-gl .mtn .stop,.no-gl .mtn .tag,.no-gl .mtn .index,.no-gl .mtn .begin,.no-gl .mtn canvas,.no-gl .mtn .stops h2{display:none}
 
+@media (max-width: 1080px){ .index .label{display:none} }
 @media (max-width: 800px){
-  .mtn .name,.mtn .head{left:20px;top:84px}
+  .mtn .name,.mtn .stop{left:20px;top:78px;max-width:calc(100% - 40px)}
+  .mtn .name h1,.mtn .stop h3{font-size:clamp(34px, 10vw, 60px)}
+  .mtn .stop p{margin-top:8px}
+  .mtn .stop .do,.mtn .begin{margin-top:12px;min-height:44px}
+  .index{gap:12px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+  .index .group{flex:1 1 auto}.index .group:nth-child(3){flex-grow:1.34}
+  .index .thumbs{flex:1;gap:4px}
+  .index .thumb{flex:1;width:auto;min-width:0;height:44px}
 }
+@media (max-height: 560px){ .index .thumb{height:30px;width:48px} .mtn .name h1,.mtn .stop h3{font-size:clamp(30px, 8vh, 48px)} }
+@media (prefers-reduced-motion: reduce){ .gl .mtn .name,.gl .mtn .stop,.tag{transition:none!important;transform:none} }

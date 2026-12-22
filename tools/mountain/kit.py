@@ -142,7 +142,7 @@ class Kit:
         return self.add(V, F, mat)
 
     def round_rect(self, w, h, r, n=5):
-        n = n if self.hi else 2; out = []
+        n = n if self.hi else 4; out = []
         for cx, cy, a0 in ((w / 2 - r, h / 2 - r, 0), (-w / 2 + r, h / 2 - r, 90), (-w / 2 + r, -h / 2 + r, 180), (w / 2 - r, -h / 2 + r, 270)):
             for t in np.linspace(a0, a0 + 90, n): out.append((cx + r * math.cos(math.radians(t)), cy + r * math.sin(math.radians(t))))
         return np.array(out)

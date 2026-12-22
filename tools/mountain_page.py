@@ -31,19 +31,24 @@ PEAKS = [
 
 
 def scene():
+    arrow = '<span class="arrow" aria-hidden="true">{}</span>'
     stops = "".join(
-        f'\n    <div class="stop" data-peak="{k}"><div class="head"><h2 class="wide">{name}</h2>'
-        f'<a href="{href}">All {name.lower()} <span class="arrow" aria-hidden="true">→</span></a></div><div class="cards">'
-        + "".join(f'<a href="{h}" data-img="assets/img/{im}-{"1600" if im.endswith("card") else "800"}.webp" data-op="{op}" data-bg="{bg}"><b>{escape(t)}</b> <span>{escape(l)}</span></a>' for h, t, l, im, op, bg in items)
-        + "</div></div>" for k, (name, href, items) in enumerate(PEAKS))
+        f'\n    <h2 class="sr">{name}</h2>' + "".join(
+            f'\n    <article class="stop" data-peak="{k}" data-img="assets/img/{im}-{"1600" if im.endswith("card") else "800"}.webp" data-op="{op}" data-bg="{bg}">'
+            f'<h3 class="wide"><a href="{h}">{escape(t)}</a></h3><p>{escape(l)}</p><a class="do" href="{h}">View project {arrow.format("→")}</a></article>' for h, t, l, im, op, bg in items)
+        for k, (name, _, items) in enumerate(PEAKS))
     tags = "".join(f'<button class="tag" type="button">{p[0]}</button>' for p in PEAKS)
-    tabs = "".join(f'<button type="button" aria-pressed="false">{p[0]}</button>' for p in PEAKS)
+    index = "".join(
+        f'<div class="group"><span class="label">{name}</span><div class="thumbs">' + "".join(
+            f'<button class="thumb" type="button" aria-label="{escape(t)}" title="{escape(t)}"><img src="assets/img/{im}-800.webp" alt="" loading="lazy" decoding="async" style="object-position:{op}"></button>' for _, t, _, im, op, _ in items)
+        + "</div></div>" for name, _, items in PEAKS)
     return f"""<section class="mtn" aria-labelledby="name">
   <div class="view">
-    <canvas aria-hidden="true"></canvas>
-    <div class="name"><h1 class="wide" id="name">Jackson Tiger<br>Brocklebank</h1><p>Materials engineer and web designer.</p></div>
+    <div class="stage"><canvas aria-hidden="true"></canvas>
+    <div class="name on"><h1 class="wide" id="name">Jackson Tiger<br>Brocklebank</h1><p>Materials engineer and web designer.</p><button class="do begin" type="button">See the work {arrow.format("↓")}</button></div>
     {tags}{stops}
-    <div class="tabs">{tabs}</div>
+    </div>
+    <nav class="index" aria-label="Projects">{index}</nav>
   </div>
 </section>"""
 
@@ -59,6 +64,7 @@ def main():
                         '<script src="assets/site.js" defer></script>\n'
                         '<link rel="modulepreload" href="assets/vendor/three.module.min.js">\n'
                         '<link rel="modulepreload" href="assets/mountain-shaders.js">\n'
+                        '<link rel="modulepreload" href="assets/mountain-lift.js">\n'
                         '<script type="module" src="assets/mountain.js" onerror="document.documentElement.classList.replace(\'gl\',\'no-gl\')"></script>')
     page = re.sub(r'<body class="home[^"]*">', '<body class="home mountain-page">', page)
     page, n = re.subn(r'<section class="leap".*?\n</section>', lambda m: scene(), page, flags=re.S)

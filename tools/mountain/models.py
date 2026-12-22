@@ -20,7 +20,7 @@ MX, MY = np.diag([-1., 1, 1]), np.diag([1., -1, 1])
 
 # ------------------------------------------------------------------ the hull every cabin panel is bent onto
 HA, HB, HN = 2.62, 1.74, 5.2                       # half length, half depth, squareness
-ZC = -4.62                                         # middle of the body, measured down from the rope
+ZC = -4.22                                         # middle of the body, measured down from the rope
 _p = np.linspace(0, 2 * np.pi, 7201)
 _r = (np.abs(np.sin(_p) / HA) ** HN + np.abs(np.cos(_p) / HB) ** HN) ** (-1 / HN)
 _B = np.column_stack([_r * np.sin(_p), -_r * np.cos(_p)])
@@ -69,7 +69,7 @@ def roof_z(rho):
 
 
 def cabin(hi=True):
-    k = Kit(hi); cut = (.24, .5) if hi else (.8, 1.4)
+    k = Kit(hi); cut = (.24, .5) if hi else (.5, 1.4)
     pane = dict(cut=cut, layer="ends", bev=.004, res=0)
 
     def window(s0, hole, r, layer, near=True):                # gasket, black glass border, pane
@@ -101,8 +101,8 @@ def cabin(hi=True):
 
     def belt(z0, z1, n0, thick, mat, bev=.012):
         k.plate(np.array([(0, z0), (PER, z0), (PER, z1), (0, z1)]), (), thick, bev, mat, (.2 if hi else .7, 9), res=1, wrap=wrap(2 * Q, n0))
-    belt(2.015, 2.10, -.06, .10, "satin"); belt(-2.35, -2.215, .0, .13, "rubber", .04)
-    if hi: belt(1.985, 2.02, -.035, .05, "lamp", .004)
+    belt(2.032, 2.11, -.05, .10, "satin"); belt(-2.35, -2.215, .0, .13, "rubber", .04)
+    if hi: belt(2.004, 2.030, -.012, .04, "lamp", .004)
 
     n = 88 if hi else 36
     dish = lambda grow, z, d: (lambda u, rho: (lambda b: np.column_stack([(b[0] - b[1] * (lean(np.full_like(u, z)) - grow)[:, None]) * rho[:, None], np.zeros_like(u)]))(sect(u * PER)))
@@ -135,9 +135,10 @@ def cabin(hi=True):
         for a in (-.12, .12):
             for b in (-.14, .14): k.bolt((x + a, b, 2.945), r=.032, h=.04)
     for d in (-1, 1):                              # the two forged legs
-        k.sweep(k.path([(d * .98, 0, 2.90), (d * .93, 0, 3.02), (d * .62, 0, 3.30), (d * .24, 0, 3.56), (d * .05, 0, 3.80)], 30), mat="steel", sect=rr(.22, .17, .06), scale=lambda t: (1.05 - .15 * t, 1.0), up=(1, 0, 0))
-    k.plate(np.array([(-.50, 3.34), (.50, 3.34), (.16, 3.72), (-.16, 3.72)]), [np.array([(.13 * math.cos(-t), 3.47 + .075 * math.sin(-t)) for t in np.linspace(0, 6.283, 20, endpoint=False)])], .07, .015, "steel", rot=Rx(math.pi / 2))
-    k.sweep(k.path([(0, 0, 3.66), (0, .01, 3.88), (0, .10, 4.10), (0, .21, 4.28), (0, .23, 4.42)], 30), mat="steel", sect=rr(.30, .20, .07), scale=lambda t: (1.1 - .25 * t, 1.05 - .1 * t), up=(1, 0, 0))
+        k.sweep(k.path([(d * .98, 0, 2.90), (d * .93, 0, 2.99), (d * .60, 0, 3.17), (d * .24, 0, 3.34), (d * .05, 0, 3.52)], 30), mat="steel", sect=rr(.22, .17, .06), scale=lambda t: (1.05 - .15 * t, 1.0), up=(1, 0, 0))
+    k.plate(np.array([(-.46, 3.16), (.46, 3.16), (.16, 3.44), (-.16, 3.44)]), [np.array([(.12 * math.cos(-t), 3.265 + .055 * math.sin(-t)) for t in np.linspace(0, 6.283, 20, endpoint=False)])], .07, .015, "steel", rot=Rx(math.pi / 2))
+    k.sweep(k.path([(0, 0, 3.40), (0, .01, 3.55), (0, .10, 3.74), (0, .21, 3.90), (0, .23, 4.02)], 30), mat="steel", sect=rr(.30, .20, .07), scale=lambda t: (1.1 - .25 * t, 1.05 - .1 * t), up=(1, 0, 0))
+    i3 = len(k.parts)
     k.cyl(.17, .52, (0, .12, 4.46), "y", "cast", 28).cyl(.115, .60, (0, .12, 4.46), "y", "zinc", 20)
     for a in range(6): k.bolt((.125 * math.cos(a * 1.047), -.145, 4.46 + .125 * math.sin(a * 1.047)), "y", .02, -.03)
     # the grip: a cast body behind the rope, jaws closed round it, springs, and a wheel at each end
@@ -150,7 +151,7 @@ def cabin(hi=True):
     if hi:
         for x in (-.27, .27): k.helix(.085, .34, 5.5, .024, (x, .42, 4.60), "spring", "x").cyl(.045, .40, (x, .42, 4.60), "x", "zinc")
         k.box((1.0, .07, .20), (0, .52, 4.60), "steel", .025)
-    k.move(i0, t=(0, 0, ZC))
+    k.move(i3, t=(0, 0, -.40)); k.move(i0, t=(0, 0, ZC))
 
     # ---- inside
     if hi:
